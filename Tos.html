@@ -1,0 +1,1128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="tos-version" content="1.3.1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tos Desktop</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:linear-gradient(180deg,#32105c 0%,#8b287b 30%,#ed694f 62%,#ffb45e 82%,#392047 100%);
+ min-height:100vh;
+ overflow-x:hidden;
+ overflow-y:auto;
+}
+.desktop{
+ min-height:100vh;
+ padding:25px;
+ padding-bottom:80px;
+}
+.desktop-title{font-size:25px;font-weight:bold}
+.desktop-trash{position:fixed;left:24px;top:82px;z-index:8;width:82px;min-height:88px;padding:8px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:10px;background:transparent;color:white;cursor:grab;user-select:none;touch-action:none;text-shadow:0 2px 5px #000;}
+.desktop-trash:hover,.desktop-trash.drop-ready{background:#ffffff20;border-color:#ffffff45}
+.desktop-trash:active{cursor:grabbing}
+.desktop-trash-icon{font-size:37px;line-height:1.1;filter:drop-shadow(0 2px 3px #0008)}
+.desktop-trash-label{font-size:12px;text-align:center}
+.desktop-trash-count{font-size:10px;color:#d9eaff;min-height:11px}
+.launcher{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:310px;min-height:220px;background:#102c50dd;border:1px solid #ffffff35;border-radius:18px;padding:42px 20px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;backdrop-filter:blur(15px)}
+.launcher-close{position:absolute;top:8px;right:8px;width:28px;height:28px;background:#ffffff20;color:white;border:0;border-radius:6px;cursor:pointer;font-size:16px;display:grid;place-items:center}
+.launcher-close:hover{background:#d94b55}
+.app{text-align:center;cursor:pointer;padding:10px 4px;border-radius:12px}
+.app:hover{background:#ffffff20}
+.app-icon{width:48px;height:48px;margin:auto auto 7px;display:grid;place-items:center;background:#2366a8;border-radius:50%;font-size:28px;font-weight:bold}
+.terminal-icon{background:transparent}
+.files-icon{background:transparent;color:#2585e8;font-weight:900}
+.tos-store-icon{background:#2366a8;overflow:hidden;padding:7px}
+.tos-store-icon img{width:100%;height:100%;object-fit:contain;display:block}
+.taskbar{position:fixed;bottom:0;left:0;right:0;height:58px;background:#071426ee;display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid #ffffff25;z-index:30}
+.start-button,.dock-button{background:#2466a6;color:white;border:0;border-radius:9px;padding:10px 15px;font-size:16px;cursor:pointer}
+.taskbar-search-wrap{position:relative;width:250px;max-width:34vw}
+.taskbar-search{width:100%;height:40px;padding:0 14px 0 38px;background:#ffffff18;color:white;border:1px solid #ffffff35;border-radius:8px;font-size:14px;outline:none}
+.taskbar-search::placeholder{color:#d1dbea}
+.taskbar-search:focus{background:#ffffff24;border-color:#83c5ff;box-shadow:0 0 0 2px #4da5ed35}
+.taskbar-search-icon{position:absolute;left:12px;top:11px;font-size:17px;color:#d1dbea;pointer-events:none}
+.search-results{display:none;position:absolute;left:0;bottom:50px;width:290px;max-width:80vw;max-height:340px;overflow:auto;padding:12px;background:#10243df5;border:1px solid #ffffff35;border-radius:13px;box-shadow:0 10px 35px #0008;z-index:50}
+.search-results h3{font-size:13px;color:#b8c6d8;margin:2px 8px 8px}
+.search-results button{display:block;width:100%;padding:10px;text-align:left;background:#ffffff10;color:white;border:0;border-radius:7px;cursor:pointer}
+.search-results button:hover{background:#ffffff25}
+.search-empty{padding:10px;color:#b8c6d8;font-size:13px}
+.dock-button{background:#ffffff15;font-size:21px}
+.dock-button:hover{background:#ffffff30}
+.clock{position:absolute;right:20px;font-size:14px}
+.wifi-button{position:absolute;right:85px;background:transparent;color:white;border:0;font-size:20px;padding:10px;cursor:pointer}
+.volume-button{position:absolute;right:125px;background:transparent;color:white;border:0;font-size:20px;padding:10px;cursor:pointer}
+.volume-menu{display:none;position:fixed;right:15px;bottom:68px;width:285px;padding:18px;background:#10243df5;border:1px solid #ffffff35;border-radius:14px;box-shadow:0 10px 35px #0008;z-index:41}
+.volume-menu h3{margin:0 0 12px}
+.volume-row{display:flex;align-items:center;gap:10px;margin:12px 0}
+.volume-row input{flex:1;min-width:0;accent-color:#55aaff}
+.volume-level{min-width:38px;text-align:right;font-size:12px;color:#c7d5e5}
+.volume-actions{display:flex;gap:8px;flex-wrap:wrap}
+.volume-actions button{flex:1;min-width:70px;padding:9px 8px;background:#ffffff15;color:white;border:1px solid #ffffff20;border-radius:7px;cursor:pointer}
+.volume-actions button:hover{background:#ffffff28}
+.volume-note{font-size:11px;color:#aebed0;margin:12px 0 0}
+.wifi-menu{display:none;position:fixed;right:15px;bottom:68px;width:260px;padding:18px;background:#10243df5;border:1px solid #ffffff35;border-radius:14px;box-shadow:0 10px 35px #0008;z-index:40}
+.wifi-menu button{width:100%;padding:10px;margin-top:8px;background:#ffffff15;color:white;border:0;border-radius:7px;cursor:pointer}
+.start-menu{display:none;position:fixed;bottom:68px;left:8px;transform:none;width:300px;max-width:calc(100vw - 16px);padding:18px;background:#10243df5;border:1px solid #ffffff35;border-radius:15px;box-shadow:0 10px 35px #0008;z-index:1000}
+.start-menu button{display:block;width:100%;padding:12px;margin:5px 0;text-align:left;background:#ffffff12;color:white;border:0;border-radius:8px;cursor:pointer}
+.start-menu .start-close{width:auto;padding:7px 12px;margin:0;text-align:center;font-size:16px}
+.window{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(720px,92vw);height:min(500px,82vh);background:#10243d;border:1px solid #ffffff40;border-radius:13px;overflow:hidden;box-shadow:0 15px 60px #0009;z-index:20}
+.window-header{height:44px;background:#18395d;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:move;user-select:none}
+.close{background:#d94b55;color:white;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.window-content{height:calc(100% - 44px);overflow:auto;padding:20px}
+.notepad-editor{width:100%;height:340px;background:#09182a;color:white;border:1px solid #ffffff35;border-radius:7px;padding:14px;resize:none;font-family:Consolas,monospace;font-size:15px;line-height:1.5}
+.store-app{display:flex;align-items:center;gap:15px;padding:16px;background:#ffffff10;border:1px solid #ffffff20;border-radius:12px;margin-top:15px}
+.store-app-icon{width:55px;height:55px;border-radius:12px;background:#2366a8;display:grid;place-items:center;font-size:28px}
+.store-app-info{flex:1}
+.store-app-info h3{margin:0 0 6px}
+.store-app-info p{margin:0;color:#b8c6d8;font-size:13px}
+.store-button{background:#2878bd;color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer}
+.store-button:hover{background:#398bd0}
+.store-button:disabled{opacity:.65;cursor:default}
+.store-progress{margin-top:8px}
+.store-progress-track{height:7px;background:#ffffff25;border-radius:8px;overflow:hidden}
+.store-progress-fill{height:100%;background:#53b4ff;border-radius:8px;transition:width .12s linear}
+.store-progress small{display:block;margin-top:5px;color:#b8c6d8;font-size:11px}
+
+.tos-call-shell{max-width:440px;margin:0 auto}
+.tos-call-number{width:100%;height:48px;background:#09182a;color:white;border:1px solid #ffffff35;border-radius:9px;padding:10px 14px;font-size:22px;letter-spacing:1px;text-align:center}
+.tos-call-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.tos-call-pad button{height:54px;background:#ffffff14;color:white;border:1px solid #ffffff20;border-radius:10px;font-size:22px;cursor:pointer}
+.tos-call-pad button:hover{background:#ffffff28}
+.tos-call-actions{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.tos-call-actions button{border:0;border-radius:9px;padding:12px 24px;color:white;font-weight:bold;cursor:pointer}
+.tos-call-go{background:#229b62}.tos-call-clear{background:#52677d}
+.tos-call-status{min-height:22px;text-align:center;color:#c6d5e6;font-size:13px}
+.tos-call-note{padding:11px;background:#ffffff0d;border:1px solid #ffffff20;border-radius:9px;color:#b8c6d8;font-size:12px;line-height:1.5}
+.installed-app-row{display:flex;align-items:center;gap:12px;padding:14px;margin:12px 0;background:#ffffff10;border:1px solid #ffffff20;border-radius:10px}
+.installed-app-row .app-details{flex:1}
+.installed-app-row p{margin:5px 0 0;color:#b8c6d8;font-size:13px}
+.uninstall-button{background:#b83c49;color:white;border:0;border-radius:7px;padding:9px 12px;cursor:pointer}
+.uninstall-button:hover{background:#d94b55}
+.settings-layout{display:flex;gap:18px;min-height:350px}
+.settings-nav{width:145px;flex-shrink:0}
+.settings-nav button{width:100%;padding:11px;margin-bottom:6px;border:0;border-radius:7px;text-align:left;background:#ffffff12;color:white;cursor:pointer}
+.settings-nav button:hover,.settings-nav button.active{background:#28649c}
+.settings-page{flex:1;min-width:0}
+.settings-page button,.action-button{background:#28649c;color:white;border:0;border-radius:7px;padding:9px 12px;margin:5px;cursor:pointer}
+ .wallpaper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px}
+ .wallpaper-card{padding:8px;background:#ffffff12;border:1px solid #ffffff25;border-radius:10px;color:white;text-align:left;cursor:pointer}
+ .wallpaper-card:hover{background:#ffffff24;border-color:#7fc5ff}
+ .wallpaper-preview{height:82px;border-radius:7px;background-size:cover;background-position:center;margin-bottom:8px;border:1px solid #ffffff30}
+ .wallpaper-card strong{display:block;font-size:13px}
+ .wallpaper-card small{display:block;color:#b8c6d8;margin-top:3px}
+input[type=range]{width:180px}
+input,select,textarea{padding:8px;border-radius:6px}
+hr{border-color:#ffffff25}
+.files-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.files-toolbar button,.file-action{background:#28649c;color:white;border:0;border-radius:6px;padding:9px 12px;cursor:pointer}
+.files-breadcrumb{padding:10px;background:#ffffff10;border-radius:7px;margin:10px 0}
+.files-breadcrumb button{background:transparent;border:0;color:#8fc8ff;cursor:pointer}
+.file-list{display:flex;flex-direction:column;gap:6px}
+.file-item{display:flex;align-items:center;gap:10px;padding:12px;background:#ffffff0d;border:1px solid #ffffff15;border-radius:7px;cursor:pointer}
+.file-item:hover{background:#ffffff20}
+.file-item .file-name{flex:1}
+.file-item small{color:#b8c6d8}
+.files-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.file-editor{width:100%;height:220px;background:#09182a;color:white;border:1px solid #ffffff35;border-radius:7px;padding:12px;resize:vertical}
+.file-editor-title{width:100%;margin:10px 0}
+.browser-shell{height:100%;min-height:360px;display:flex;flex-direction:column;gap:9px}
+.browser-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.browser-toolbar button{background:#28649c;color:white;border:0;border-radius:7px;padding:9px 11px;cursor:pointer}
+.browser-toolbar button:disabled{opacity:.4;cursor:not-allowed}
+.browser-address{flex:1;min-width:140px;background:#09182a;color:white;border:1px solid #ffffff35;border-radius:7px;padding:10px}
+.browser-viewport{flex:1;min-height:270px;width:100%;border:1px solid #ffffff30;border-radius:9px;background:white}
+.browser-viewport iframe{width:100%;height:100%;min-height:270px;border:0;border-radius:8px;background:white}
+.browser-hint{font-size:12px;color:#b8c6d8;margin:0}
+.dino-game-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.dino-game-canvas{width:100%;max-width:640px;height:auto;background:#f7f7f7;border:2px solid #b8c6d8;border-radius:8px;touch-action:manipulation}
+.dino-game-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.dino-game-controls button{background:#2878bd;color:white;border:0;border-radius:7px;padding:10px 18px;cursor:pointer;font-weight:bold}
+.dino-game-note{font-size:12px;color:#b8c6d8;margin:0}
+@media(max-width:500px){
+ .settings-layout{gap:8px}
+ .settings-nav{width:105px}
+ .settings-nav button{font-size:12px;padding:9px 5px}
+ .settings-page{font-size:14px}
+ .clock{right:8px}
+ .wifi-button{right:65px}
+ .volume-button{right:105px}
+ .volume-menu{right:8px;width:min(285px,calc(100vw - 16px))}
+ .taskbar{justify-content:flex-start;padding-left:8px;gap:6px}
+ .taskbar-search-wrap{width:min(190px,38vw);max-width:none}
+ .taskbar-search{height:38px;font-size:13px;padding-left:34px}
+ .search-results{width:260px}
+}
+
+
+
+.camera-app{max-width:760px;margin:0 auto}.camera-modes,.camera-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}.camera-modes button,.camera-controls button{border:1px solid #ffffff35;border-radius:9px;padding:10px 15px;background:#17395f;color:white;cursor:pointer}.camera-modes button.active{background:#247bd1}.camera-controls button:disabled{opacity:.45;cursor:not-allowed}.camera-preview-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#080d16;border-radius:12px;overflow:hidden;display:grid;place-items:center}.camera-preview-wrap video{width:100%;height:100%;object-fit:contain}.camera-placeholder{position:absolute;color:#d5dfeb;text-align:center;padding:20px}.camera-status{text-align:center;min-height:22px;color:#b9d9ff}.camera-note{font-size:12px;color:#aebed0;text-align:center}
+
+.first-boot-overlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#071426f5,#102c50f5 55%,#32105cf5);backdrop-filter:blur(18px)}
+.first-boot-card{width:min(520px,100%);padding:34px;background:#10243df2;border:1px solid #ffffff35;border-radius:22px;box-shadow:0 22px 80px #0009;text-align:center}
+.first-boot-logo{width:76px;height:76px;margin:0 auto 18px;display:grid;place-items:center;border-radius:22px;background:#2466a6;font-size:48px;font-weight:900;box-shadow:0 8px 28px #0005}
+.first-boot-card h1{margin:8px 0;font-size:30px}.first-boot-card p{color:#c4d2e2;line-height:1.55}
+.first-boot-card label{display:block;text-align:left;margin:22px 0 7px;color:#dce8f5;font-size:13px}
+.first-boot-card input,.first-boot-card select{width:100%;padding:13px 14px;border-radius:9px;border:1px solid #ffffff40;background:#09182a;color:white;font-size:16px;outline:none}
+.first-boot-card input:focus,.first-boot-card select:focus{border-color:#69baff;box-shadow:0 0 0 2px #4da5ed35}
+.first-boot-actions{display:flex;justify-content:center;margin-top:22px}.first-boot-actions button{padding:12px 24px;border:0;border-radius:9px;background:#2878bd;color:white;font-size:15px;font-weight:bold;cursor:pointer}.first-boot-actions button:hover{background:#398bd0}
+@media(max-width:480px){.first-boot-card{padding:25px 20px}.first-boot-card h1{font-size:25px}}
+
+</style>
+</head>
+<body>
+<div class="desktop">
+ <div class="desktop-title">Tos</div>
+ <div class="desktop-trash" id="desktopTrash" role="button" tabindex="0" aria-label="Recycle Bin. Drag files here to move them to Trash." onclick="openDesktopTrash()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDesktopTrash();}" onpointerdown="startTrashMove(event)" onpointermove="moveTrashIcon(event)" onpointerup="endTrashMove(event)" onpointercancel="endTrashMove(event)" ondragover="desktopTrashDragOver(event)" ondragleave="desktopTrashDragLeave(event)" ondrop="desktopTrashDrop(event)">
+  <span class="desktop-trash-icon" id="desktopTrashIcon">🗑️</span>
+  <span class="desktop-trash-label">Recycle Bin</span>
+  <span class="desktop-trash-count" id="desktopTrashCount"></span>
+ </div>
+
+ <div class="launcher" id="launcher">
+  <button class="launcher-close" onclick="closeLauncher()" title="Close app panel">✕</button>
+  <div class="app" onclick="openApp('Files')"><div class="app-icon files-icon">T</div>Files</div>
+  <div class="app" onclick="openApp('Browser')"><div class="app-icon">🌐</div>Browser</div>
+  <div class="app" onclick="openApp('Camera')"><div class="app-icon">📷</div>Camera</div>
+  <div class="app" onclick="openApp('Tos Update')"><div class="app-icon">⬆️</div>Tos Update</div>
+  <div class="app" onclick="openApp('Settings')"><div class="app-icon">⚙</div>Settings</div>
+  <div class="app" onclick="openApp('Store')"><div class="app-icon tos-store-icon"><img src="https://cdn-catappult.aptoide.com/icon/969949ab0432e554c5d12f5f1d1afbf5_com-aptoide-ios-store-none-icon.png" alt="Tos Store"></div>Store</div>
+  <div class="app" onclick="openApp('Delete Apps')"><div class="app-icon">🗑</div>Delete Apps</div>
+  <div class="app" id="terminalLauncher" onclick="openApp('Terminal')"><div class="app-icon terminal-icon">&gt;_</div>Terminal</div>
+  <div class="app" onclick="openApp('About')"><div class="app-icon">?</div>About</div>
+ </div>
+
+ <div class="window" id="appWindow">
+  <div class="window-header" id="windowHeader">
+   <span id="windowTitle">Tos</span>
+   <button class="close" onclick="closeApp()">X</button>
+  </div>
+  <div class="window-content" id="windowContent"></div>
+ </div>
+
+ <div class="start-menu" id="startMenu">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h2>Tos Start</h2>
+   <button class="start-close" onclick="toggleStart()" title="Close Start menu">✕</button>
+  </div>
+  <button onclick="openApp('Files')"><span style="color:#2585e8;font-weight:900;margin-right:8px">T</span>Files</button>
+  <button onclick="openApp('Browser')">🌐 Browser</button>
+  <button onclick="openApp('Camera')">📷 Camera</button>
+  <button onclick="openApp('Tos Update')">⬆️ Tos Update</button>
+  <button onclick="openApp('Settings')">⚙ Settings</button>
+  <button onclick="openApp('Store')"><img src="https://cdn-catappult.aptoide.com/icon/969949ab0432e554c5d12f5f1d1afbf5_com-aptoide-ios-store-none-icon.png" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:8px">Store</button>
+  <button onclick="openApp('Delete Apps')">🗑 Delete Apps</button>
+  <button id="terminalStart" onclick="openApp('Terminal')">⌨ Terminal</button>
+  <button onclick="openApp('About')">? About</button>
+ </div>
+
+ <div class="wifi-menu" id="wifiMenu">
+  <h3>Wi-Fi</h3>
+  <p id="wifiStatus">Not connected</p>
+  <button onclick="toggleWifiPower()" id="wifiPower">Turn Wi-Fi off</button>
+  <hr>
+  <p>Available networks <span style="font-size:11px;color:#b8c6d8">(HTML test list)</span></p>
+  <div id="wifiNetworks">
+   <button onclick="connectNetwork('Home Wi-Fi')">Home Wi-Fi · Connect</button>
+   <button onclick="connectNetwork('Guest Network')">Guest Network · Connect</button>
+   <button onclick="connectNetwork('Tos Network')">Tos Network · Connect</button>
+  </div>
+  <p style="font-size:11px;color:#aebed0;margin-bottom:0">Preview only: these are sample networks, not nearby Wi-Fi scans. Real adapter support will be added to the bootable Tos OS.</p>
+ </div>
+
+ <div class="volume-menu" id="volumeMenu">
+  <h3>Sound</h3>
+  <div class="volume-row"><span>🔊</span><input id="volumeSlider" type="range" min="0" max="100" value="70" oninput="setMasterVolume(this.value)" aria-label="Volume"><span class="volume-level" id="volumeLevel">70%</span></div>
+  <div class="volume-actions"><button id="muteButton" onclick="toggleMute()">Mute</button><button onclick="playTestSound('startup')">Startup</button><button onclick="playTestSound('notification')">Notification</button><button onclick="playTestSound('alert')">Alert</button></div>
+  <p class="volume-note">Built-in test sounds. Audio plays through your computer's speakers.</p>
+ </div>
+
+ <div class="taskbar">
+  <button class="start-button" id="startButton" type="button" aria-controls="startMenu" aria-expanded="false" onclick="toggleStart(event)">T Start</button>
+  <div class="taskbar-search-wrap">
+   <span class="taskbar-search-icon">⌕</span>
+   <input class="taskbar-search" id="taskbarSearch" type="search" placeholder="Search" autocomplete="off" oninput="updateTaskbarSearch()" onkeydown="handleTaskbarSearchKey(event)" onfocus="updateTaskbarSearch()" aria-label="Search apps">
+   <div class="search-results" id="taskbarSearchResults"></div>
+  </div>
+  <button class="dock-button" onclick="openApp('Files')" title="Tos Files" style="color:#2585e8;font-weight:900;font-size:24px">T</button>
+  <button class="dock-button" onclick="openApp('Browser')" title="Tos Browser">🌐</button>
+  <button class="dock-button" onclick="openApp('Store')" title="Tos Store" style="width:44px;height:42px;padding:7px"><img src="https://cdn-catappult.aptoide.com/icon/969949ab0432e554c5d12f5f1d1afbf5_com-aptoide-ios-store-none-icon.png" alt="Tos Store" style="width:100%;height:100%;object-fit:contain"></button>
+  <button class="volume-button" id="volumeButton" onclick="toggleVolume()" title="Volume" aria-label="Volume settings">🔊</button>
+  <button class="wifi-button" id="wifiButton" onclick="toggleWifi()" title="Wi-Fi">📶</button>
+  <span class="clock" id="clock"></span>
+ </div>
+</div>
+
+<div class="first-boot-overlay" id="firstBootOverlay" role="dialog" aria-modal="true" aria-labelledby="firstBootTitle">
+ <div class="first-boot-card">
+  <div class="first-boot-logo">T</div>
+  <h1 id="firstBootTitle">Welcome to Tos</h1>
+  <p>Let's get your desktop ready. This quick setup only appears the first time Tos starts on this browser.</p>
+  <label for="firstBootName">What should we call you? <span style="color:#9fb2c8">(optional)</span></label>
+  <input id="firstBootName" type="text" maxlength="32" placeholder="Enter your name" autocomplete="given-name">
+  <label for="firstBootLanguage">Choose your language</label>
+  <select id="firstBootLanguage" autocomplete="language" onchange="applyTosLanguage(this.value)">
+   <option value="en">English</option>
+   <option value="es">Español</option>
+   <option value="fr">Français</option>
+   <option value="de">Deutsch</option>
+   <option value="pt">Português</option>
+   <option value="ja">日本語</option>
+  </select>
+  <div class="first-boot-actions"><button type="button" onclick="finishFirstBoot()">Get started</button></div>
+ </div>
+</div>
+
+<script>
+let startedAt=Date.now();
+let wifiOn=true;
+let connectedNetwork='';
+let masterVolume=0.7;
+let volumeMuted=false;
+let audioContext=null;
+
+const STORAGE_KEY='tos_virtual_files_v1';
+const NOTEPAD_KEY='tos_notepad_installed_v1';
+let notepadInstalled=localStorage.getItem(NOTEPAD_KEY)==='true';
+const DINORUN_KEY='tos_dinorun_installed_v1';
+let dinoRunInstalled=localStorage.getItem(DINORUN_KEY)==='true';
+const TOSCALL_KEY='tos_call_installed_v1';
+let tosCallInstalled=localStorage.getItem(TOSCALL_KEY)==='true';
+let dinoRunActive=false,dinoRunFrame=0,dinoRunState=null;
+let fileSystem=loadFileSystem();
+let currentFolder='root';
+let editingFile=null;
+let realStorageRoot=null;
+let realStorageHandles=new Map();
+
+function loadFileSystem(){
+ try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))return parsed;}}catch(error){}
+ return [{id:'root',name:'My Files',type:'folder',parent:null},{id:'welcome',name:'Welcome.txt',type:'file',parent:'root',content:'Welcome to Tos Files!\n\nConnect a computer folder to save files on your computer.'},{id:'documents',name:'Documents',type:'folder',parent:'root'},{id:'pictures',name:'Pictures',type:'folder',parent:'root'}];
+}
+function saveFileSystem(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(fileSystem));}catch(error){alert('Could not save the Tos file list.');}}
+function makeId(){return 'file_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);}
+function openStorageDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open('TosStorageDB',1);request.onupgradeneeded=()=>request.result.createObjectStore('settings');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+async function saveStorageHandle(handle){const db=await openStorageDB();await new Promise((resolve,reject)=>{const tx=db.transaction('settings','readwrite');tx.objectStore('settings').put(handle,'computerFolder');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+async function getStorageHandle(){try{const db=await openStorageDB();const handle=await new Promise((resolve,reject)=>{const tx=db.transaction('settings','readonly');const req=tx.objectStore('settings').get('computerFolder');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return handle;}catch(e){return null;}}
+async function connectComputerStorage(){
+ if(!window.showDirectoryPicker){alert('Computer folder access needs a supported browser such as Microsoft Edge or Chrome.');return;}
+ try{const handle=await window.showDirectoryPicker({id:'tos-storage',mode:'readwrite'});const permission=await handle.requestPermission({mode:'readwrite'});if(permission!=='granted'){alert('Tos needs permission to use that folder.');return;}realStorageRoot=handle;await saveStorageHandle(handle);await scanRealStorage();currentFolder='root';renderFiles();}
+ catch(error){if(error.name!=='AbortError')alert('Could not connect that folder: '+error.message);}
+}
+async function restoreComputerStorage(){
+ if(!window.showDirectoryPicker)return;
+ const handle=await getStorageHandle();if(!handle)return;
+ try{let permission=await handle.queryPermission({mode:'readwrite'});if(permission!=='granted')permission=await handle.requestPermission({mode:'readwrite'});if(permission==='granted'){realStorageRoot=handle;await scanRealStorage();}}
+ catch(error){realStorageRoot=null;}
+}
+async function scanRealStorage(){
+ if(!realStorageRoot)return;
+ const items=[{id:'root',name:realStorageRoot.name||'My Files',type:'folder',parent:null}];
+ const handles=new Map([['root',realStorageRoot]]);
+ async function walk(dir,parentId){for await(const [name,handle] of dir.entries()){const id=makeId();handles.set(id,handle);if(handle.kind==='directory'){items.push({id,name,type:'folder',parent:parentId});await walk(handle,id);}else{let content='';try{content=await (await handle.getFile()).text();}catch(e){}items.push({id,name,type:'file',parent:parentId,content});}}}
+ await walk(realStorageRoot,'root');fileSystem=items;realStorageHandles=handles;
+}
+const taskbarSearchApps=[
+ {name:'Files',icon:'T',open:'Files'},{name:'Browser',icon:'🌐',open:'Browser'},{name:'Camera',icon:'📷',open:'Camera'},{name:'Tos Update',icon:'⬆️',open:'Tos Update'},
+ {name:'Settings',icon:'⚙',open:'Settings'},{name:'Store',icon:'🛍',open:'Store'},
+ {name:'Delete Apps',icon:'🗑',open:'Delete Apps'},{name:'Terminal',icon:'⌨',open:'Terminal'},
+ {name:'About',icon:'?',open:'About'}
+];
+function getTaskbarSearchMatches(query){
+ const apps=taskbarSearchApps.slice();
+ if(notepadInstalled)apps.push({name:'Notepad',icon:'📝',open:'Notepad'});
+ if(dinoRunInstalled)apps.push({name:'Dino Run',icon:'🦖',open:'Dino Run'});
+ if(tosCallInstalled)apps.push({name:'Tos Call',icon:'📞',open:'Tos Call'});
+ return apps.filter(app=>app.name.toLowerCase().includes(query.toLowerCase()));
+}
+function updateTaskbarSearch(){
+ const input=document.getElementById('taskbarSearch'),panel=document.getElementById('taskbarSearchResults');
+ if(!input||!panel)return;
+ const query=input.value.trim();
+ if(!query){panel.style.display='none';panel.innerHTML='';return;}
+ const matches=getTaskbarSearchMatches(query);
+ panel.innerHTML='<h3>Best match</h3>'+(matches.length?matches.map(app=>`<button type="button" onclick="launchTaskbarSearch('${app.open}')">${app.icon} &nbsp; ${app.name}</button>`).join(''):'<div class="search-empty">No apps found</div>');
+ panel.style.display='block';
+}
+function handleTaskbarSearchKey(event){
+ if(event.key==='Enter'){
+  const query=event.target.value.trim();if(!query)return;
+  const match=getTaskbarSearchMatches(query)[0];if(match)launchTaskbarSearch(match.open);
+ }
+ if(event.key==='Escape'){event.target.value='';updateTaskbarSearch();event.target.blur();}
+}
+function launchTaskbarSearch(appName){
+ document.getElementById('taskbarSearchResults').style.display='none';
+ document.getElementById('taskbarSearch').value='';
+ openApp(appName);
+}
+
+function closeLauncher(){document.getElementById('launcher').style.display='none';}
+function renderInstalledApps(){
+ const launcher=document.getElementById('launcher');const startMenu=document.getElementById('startMenu');
+ const apps=[{id:'notepad',installed:notepadInstalled,name:'Notepad',icon:'📝',open:'Notepad'},{id:'dino',installed:dinoRunInstalled,name:'Dino Run',icon:'🦖',open:'Dino Run'},{id:'tosCall',installed:tosCallInstalled,name:'Tos Call',icon:'📞',open:'Tos Call'}];
+ apps.forEach(app=>{
+  const launcherId=app.id+'StoreLauncher',startId=app.id+'StoreStart';
+  let launcherApp=document.getElementById(launcherId),startApp=document.getElementById(startId);
+  if(app.installed){
+   if(!launcherApp){launcherApp=document.createElement('div');launcherApp.id=launcherId;launcherApp.className='app';launcherApp.innerHTML='<div class="app-icon">'+app.icon+'</div>'+app.name;launcherApp.onclick=()=>openApp(app.open);launcher.appendChild(launcherApp);}
+   if(!startApp){startApp=document.createElement('button');startApp.id=startId;startApp.textContent=app.icon+' '+app.name;startApp.onclick=()=>openApp(app.open);startMenu.appendChild(startApp);}
+  }else{if(launcherApp)launcherApp.remove();if(startApp)startApp.remove();}
+ });
+}
+const storeDownloadProgress={};
+function showStore(){
+ const content=document.getElementById('windowContent');
+ const notepadProgress=storeDownloadProgress['Notepad'];
+ const dinoProgress=storeDownloadProgress['Dino Run'];
+ const callProgress=storeDownloadProgress['Tos Call'];
+ content.innerHTML=`<h2>🛍 Tos Store</h2><p>Choose an app to download and install.</p>
+ <div class="store-app"><div class="store-app-icon">📝</div><div class="store-app-info"><h3>Notepad</h3><p>A simple text editor for Tos.</p>${notepadProgress!==undefined?`<div class="store-progress"><div class="store-progress-track"><div class="store-progress-fill" style="width:${notepadProgress}%"></div></div><small>${notepadProgress>=100?'Download complete':'Downloading app package… '+notepadProgress+'%'}</small></div>`:''}</div><button class="store-button" ${notepadInstalled||notepadProgress!==undefined?'disabled':''} onclick="downloadStoreApp('Notepad')">${notepadInstalled?'Installed':notepadProgress!==undefined?'Downloading…':'Download'}</button></div>
+ <div class="store-app"><div class="store-app-icon">🦖</div><div class="store-app-info"><h3>Dino Run</h3><p>The offline dinosaur running game. Jump over obstacles and beat your high score.</p>${dinoProgress!==undefined?`<div class="store-progress"><div class="store-progress-track"><div class="store-progress-fill" style="width:${dinoProgress}%"></div></div><small>${dinoProgress>=100?'Download complete':'Downloading app package… '+dinoProgress+'%'}</small></div>`:''}</div><button class="store-button" ${dinoRunInstalled||dinoProgress!==undefined?'disabled':''} onclick="downloadStoreApp('Dino Run')">${dinoRunInstalled?'Installed':dinoProgress!==undefined?'Downloading…':'Download'}</button></div>
+ <div class="store-app"><div class="store-app-icon">📞</div><div class="store-app-info"><h3>Tos Call</h3><p>Dial regular phone numbers. Uses your computer's configured calling app; integrated VoIP service is not connected yet.</p>${callProgress!==undefined?`<div class="store-progress"><div class="store-progress-track"><div class="store-progress-fill" style="width:${callProgress}%"></div></div><small>${callProgress>=100?'Download complete':'Downloading app package… '+callProgress+'%'}</small></div>`:''}</div><button class="store-button" ${tosCallInstalled||callProgress!==undefined?'disabled':''} onclick="downloadStoreApp('Tos Call')">${tosCallInstalled?'Installed':callProgress!==undefined?'Downloading…':'Download'}</button></div>
+ <p style="color:#b8c6d8;font-size:12px;margin-top:16px">Downloaded installer packages are also saved in Files → Downloads.</p>`;
+}
+async function downloadStoreApp(name){
+ if(!['Notepad','Dino Run','Tos Call'].includes(name)||storeDownloadProgress[name]!==undefined)return;
+ if((name==='Notepad'&&notepadInstalled)||(name==='Dino Run'&&dinoRunInstalled)||(name==='Tos Call'&&tosCallInstalled)){showStore();return;}
+ storeDownloadProgress[name]=0;showStore();
+ const progressTimer=setInterval(()=>{
+  storeDownloadProgress[name]=Math.min(100,storeDownloadProgress[name]+10);
+  showStore();
+  if(storeDownloadProgress[name]>=100){clearInterval(progressTimer);finishStoreDownload(name);}
+ },140);
+}
+async function finishStoreDownload(name){
+ const descriptions={'Notepad':'A simple text editor for Tos.','Dino Run':'Offline dinosaur running game.','Tos Call':'A private dial pad for sending phone numbers to your computer’s configured calling app.'};
+ const ids={'Notepad':'tos.notepad','Dino Run':'tos.dinorun','Tos Call':'tos.call'};
+ const packageData={format:'Tos Application Package',formatVersion:1,name,version:'1.0.0',publisher:'Tos Store',description:descriptions[name],appId:ids[name],runtime:'Tos Desktop',installNote:'Install this package using the Tos setup screen. The app runtime is included in Tos Desktop.',capabilities:name==='Tos Call'?['phone-number-dialer','tel-handler-handoff']:[]};
+ const packageText=JSON.stringify(packageData,null,2);
+ try{
+  const blob=new Blob([packageText],{type:'application/vnd.tos.app+json'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=name.toLowerCase().replace(/\s+/g,'-')+'-1.0.0.Tos';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  let downloads=fileSystem.find(item=>item.parent==='root'&&item.type==='folder'&&item.name.toLowerCase()==='downloads');
+  if(!downloads){downloads={id:makeId(),name:'Downloads',type:'folder',parent:'root'};fileSystem.push(downloads);}
+  const filename=link.download;
+  const existing=fileSystem.find(item=>item.parent===downloads.id&&item.name===filename);
+  if(existing){existing.content=packageText;}else{fileSystem.push({id:makeId(),name:filename,type:'file',parent:downloads.id,content:packageText});}
+  // If the user connected a real computer folder, also save the .Tos package there.
+  if(realStorageRoot){
+   const downloadsHandle=await realStorageRoot.getDirectoryHandle('Downloads',{create:true});
+   const packageHandle=await downloadsHandle.getFileHandle(filename,{create:true});
+   const writer=await packageHandle.createWritable();await writer.write(packageText);await writer.close();
+   realStorageHandles.set(downloads.id,downloadsHandle);
+   const storedItem=fileSystem.find(item=>item.parent===downloads.id&&item.name===filename);
+   if(storedItem)realStorageHandles.set(storedItem.id,packageHandle);
+  }
+  saveFileSystem();
+  storeDownloadProgress[name]=100;showStore();
+ }catch(error){delete storeDownloadProgress[name];showStore();alert('Download failed: '+error.message);}
+}
+function showDeleteApps(){
+ const content=document.getElementById('windowContent');content.innerHTML=`<h2>🗑 Delete Apps</h2><p>Uninstall apps installed from the Tos Store.</p><div id="installedAppsList"></div>`;
+ const list=document.getElementById('installedAppsList');
+ const apps=[{name:'Notepad',installed:notepadInstalled,icon:'📝',description:'Simple text editor'},{name:'Dino Run',installed:dinoRunInstalled,icon:'🦖',description:'Offline dinosaur running game'},{name:'Tos Call',installed:tosCallInstalled,icon:'📞',description:'Phone number dial pad'}].filter(app=>app.installed);
+ if(!apps.length){list.innerHTML='<p>No removable apps are installed.</p>';return;}
+ apps.forEach(app=>{const row=document.createElement('div');row.className='installed-app-row';const icon=document.createElement('span');icon.textContent=app.icon;const details=document.createElement('div');details.className='app-details';const title=document.createElement('strong');title.textContent=app.name;const description=document.createElement('p');description.textContent=app.description;details.append(title,description);const button=document.createElement('button');button.className='uninstall-button';button.textContent='Uninstall';button.onclick=()=>uninstallApp(app.name);row.append(icon,details,button);list.appendChild(row);});
+}
+function installApp(name){
+ if(name==='Notepad'){
+  if(notepadInstalled){showStore();return;}notepadInstalled=true;
+  try{localStorage.setItem(NOTEPAD_KEY,'true');}catch(error){notepadInstalled=false;alert('Could not install Notepad: browser storage is unavailable.');return;}
+ }else if(name==='Dino Run'){
+  if(dinoRunInstalled){showStore();return;}dinoRunInstalled=true;
+  try{localStorage.setItem(DINORUN_KEY,'true');}catch(error){dinoRunInstalled=false;alert('Could not install Dino Run: browser storage is unavailable.');return;}
+ }else return;
+ renderInstalledApps();showStore();
+}
+function uninstallApp(name){
+ if(name==='Notepad'&&notepadInstalled){if(!confirm('Uninstall Notepad from Tos?'))return;notepadInstalled=false;try{localStorage.removeItem(NOTEPAD_KEY);}catch(error){notepadInstalled=true;alert('Could not uninstall Notepad.');return;}}
+ else if(name==='Dino Run'&&dinoRunInstalled){if(!confirm('Uninstall Dino Run from Tos?'))return;dinoRunInstalled=false;try{localStorage.removeItem(DINORUN_KEY);}catch(error){dinoRunInstalled=true;alert('Could not uninstall Dino Run.');return;}}
+ else if(name==='Tos Call'&&tosCallInstalled){if(!confirm('Uninstall Tos Call from Tos?'))return;tosCallInstalled=false;try{localStorage.removeItem(TOSCALL_KEY);}catch(error){tosCallInstalled=true;alert('Could not uninstall Tos Call.');return;}}
+ else return;
+ stopDinoRun();renderInstalledApps();showDeleteApps();
+}
+function showDinoRun(){
+ const content=document.getElementById('windowContent');
+ if(!dinoRunInstalled){content.innerHTML='<h2>Dino Run</h2><p>Install Dino Run from the Tos Store first.</p>';return;}
+ content.innerHTML=`<div class="dino-game-wrap"><h2 style="margin:0">🦖 Dino Run</h2><p style="margin:0;color:#b8c6d8">Jump over the cactuses. The game works offline!</p><canvas id="dinoCanvas" class="dino-game-canvas" width="640" height="220" aria-label="Dino Run game"></canvas><div class="dino-game-controls"><button onclick="startDinoRun()">Start / Restart</button><button onclick="dinoJump()">Jump</button><strong id="dinoScore">Score: 0 · Best: 0</strong></div><p class="dino-game-note">Press Space, ↑, or tap the game to jump.</p></div>`;
+ const canvas=document.getElementById('dinoCanvas');canvas.addEventListener('pointerdown',dinoJump);drawDinoRun();
+}
+function drawDinoRun(){
+ const canvas=document.getElementById('dinoCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');const st=dinoRunState||{score:0,best:Number(localStorage.getItem('tos_dino_best')||0),dinoY:166,obstacles:[],speed:5,over:true};
+ ctx.clearRect(0,0,640,220);ctx.fillStyle='#f7f7f7';ctx.fillRect(0,0,640,220);ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,190);ctx.lineTo(640,190);ctx.stroke();
+ // Pixel-style dinosaur
+ const y=st.dinoY;ctx.fillStyle='#333';ctx.fillRect(65,y-30,27,28);ctx.fillRect(83,y-42,20,18);ctx.fillRect(98,y-36,10,8);ctx.fillRect(72,y-4,7,12);ctx.fillRect(86,y-4,7,12);ctx.fillStyle='#fff';ctx.fillRect(96,y-37,3,3);
+ st.obstacles.forEach(o=>{ctx.fillStyle='#347d3d';ctx.fillRect(o.x,190-o.h,13,o.h);ctx.fillRect(o.x-6,190-o.h+12,8,9);ctx.fillRect(o.x+11,190-o.h+20,8,9);});
+ ctx.fillStyle='#333';ctx.font='16px Arial';ctx.fillText('SCORE '+Math.floor(st.score),520,28);
+ if(st.over){ctx.fillStyle='#333';ctx.textAlign='center';ctx.font='bold 22px Arial';ctx.fillText(st.started?'GAME OVER':'PRESS START',320,95);ctx.font='14px Arial';ctx.fillText('Press Start / Restart to play',320,120);ctx.textAlign='left';}
+ const score=document.getElementById('dinoScore');if(score)score.textContent='Score: '+Math.floor(st.score)+' · Best: '+st.best;
+}
+function startDinoRun(){
+ stopDinoRun();const best=Number(localStorage.getItem('tos_dino_best')||0);dinoRunState={score:0,best,dinoY:166,velocity:0,obstacles:[],speed:5,over:false,started:true,lastSpawn:0};dinoRunActive=true;dinoRunTick();
+}
+function dinoJump(){if(!dinoRunActive||!dinoRunState||dinoRunState.over)return;if(dinoRunState.dinoY>=166){dinoRunState.velocity=-12;}}
+function dinoRunTick(){
+ if(!dinoRunActive)return;const st=dinoRunState;const canvas=document.getElementById('dinoCanvas');if(!canvas){stopDinoRun();return;}
+ st.velocity+=0.62;st.dinoY=Math.min(166,st.dinoY+st.velocity);if(st.dinoY>=166)st.velocity=0;
+ st.lastSpawn++;if(st.lastSpawn>Math.max(48,105-st.speed*5)){st.obstacles.push({x:650,h:25+Math.random()*27});st.lastSpawn=0;}
+ st.obstacles.forEach(o=>o.x-=st.speed);st.obstacles=st.obstacles.filter(o=>o.x>-30);st.score+=0.12;st.speed=Math.min(10,5+st.score/180);
+ for(const o of st.obstacles){if(91>o.x-5&&65<o.x+15&&st.dinoY+5>190-o.h){st.over=true;dinoRunActive=false;st.best=Math.max(st.best,Math.floor(st.score));try{localStorage.setItem('tos_dino_best',String(st.best));}catch(e){}break;}}
+ drawDinoRun();if(dinoRunActive)dinoRunFrame=requestAnimationFrame(dinoRunTick);
+}
+function stopDinoRun(){dinoRunActive=false;if(dinoRunFrame)cancelAnimationFrame(dinoRunFrame);dinoRunFrame=0;}
+document.addEventListener('keydown',event=>{if(!dinoRunActive)return;if(event.code==='Space'||event.code==='ArrowUp'){event.preventDefault();dinoJump();}});
+
+function showTosCall(){
+ const content=document.getElementById('windowContent');
+ if(!tosCallInstalled){content.innerHTML='<h2>📞 Tos Call</h2><p>Install Tos Call from the Tos Store first.</p>';return;}
+ content.innerHTML=`<div class="tos-call-shell"><div style="text-align:center"><div style="font-size:42px">📞</div><h2 style="margin:5px 0">Tos Call</h2><p style="color:#b8c6d8;margin-top:0">Private phone dialer</p></div><input id="tosCallNumber" class="tos-call-number" type="tel" inputmode="tel" autocomplete="tel" placeholder="Enter phone number" aria-label="Phone number"><div class="tos-call-pad">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(d=>`<button type="button" onclick="tosCallDigit('${d}')">${d}</button>`).join('')}</div><div class="tos-call-actions"><button class="tos-call-clear" onclick="tosCallBackspace()">⌫ Delete</button><button class="tos-call-go" onclick="tosCallStart()">📞 Call</button></div><div id="tosCallStatus" class="tos-call-status" aria-live="polite"></div><div class="tos-call-note"><strong>Calling support</strong><br>This preview sends the number to your computer's configured phone app using its <code>tel:</code> link handler. Direct calling inside Tos still needs a connected VoIP provider and backend service. No call is placed until you press Call.</div></div>`;
+}
+function tosCallDigit(digit){const input=document.getElementById('tosCallNumber');if(!input)return;input.value+=digit;input.focus();}
+function tosCallBackspace(){const input=document.getElementById('tosCallNumber');if(!input)return;input.value=input.value.slice(0,-1);input.focus();}
+function tosCallStart(){
+ const input=document.getElementById('tosCallNumber');const status=document.getElementById('tosCallStatus');if(!input||!status)return;
+ const number=input.value.trim();const cleaned=number.replace(/[\s().-]/g,'');
+ if(!/^\+?[0-9*#]{3,20}$/.test(cleaned)){status.textContent='Enter a valid phone number first.';return;}
+ status.textContent='Opening your computer’s calling app…';
+ window.location.href='tel:'+cleaned;
+}
+
+let cameraStream=null,cameraRecorder=null,cameraChunks=[];
+async function showCamera(){
+ const content=document.getElementById('windowContent');
+ content.innerHTML=`<div class="camera-app"><h2>📷 Tos Camera</h2><div class="camera-modes"><button id="cameraPhotoMode" class="active" onclick="setCameraMode('photo')">📷 Picture mode</button><button id="cameraVideoMode" onclick="setCameraMode('video')">🎥 Video mode</button></div><div class="camera-preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><div id="cameraPlaceholder" class="camera-placeholder">Allow camera access to get started.</div></div><div class="camera-controls"><button id="cameraStart" onclick="startCamera()">Start camera</button><button id="cameraCapture" onclick="capturePhoto()" disabled>Take picture</button><button id="cameraRecord" onclick="toggleCameraRecording()" disabled>Start recording</button></div><p id="cameraStatus" class="camera-status">Camera is off. Your browser will ask for permission when you start it.</p><p class="camera-note">Pictures and videos are saved to your computer through a download. Camera access requires browser permission and a secure connection (HTTPS or localhost).</p></div>`;
+ setCameraMode('photo');
+}
+function setCameraMode(mode){
+ const photo=document.getElementById('cameraPhotoMode'),video=document.getElementById('cameraVideoMode');if(!photo||!video)return;
+ photo.classList.toggle('active',mode==='photo');video.classList.toggle('active',mode==='video');
+ const capture=document.getElementById('cameraCapture'),record=document.getElementById('cameraRecord');
+ capture.style.display=mode==='photo'?'':'none';record.style.display=mode==='video'?'':'none';
+}
+async function startCamera(){
+ const status=document.getElementById('cameraStatus');if(!status)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='Camera access is unavailable. Open Tos over HTTPS or localhost in a supported browser.';return;}
+ try{
+  stopCamera();cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
+  const preview=document.getElementById('cameraPreview');preview.srcObject=cameraStream;
+  document.getElementById('cameraPlaceholder').style.display='none';
+  document.getElementById('cameraCapture').disabled=false;document.getElementById('cameraRecord').disabled=false;
+  document.getElementById('cameraStart').textContent='Restart camera';status.textContent='Camera is on. Choose Picture mode or Video mode.';
+ }catch(error){status.textContent=error.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in your browser settings and try again.':'Could not start camera: '+error.message;}
+}
+function capturePhoto(){
+ const video=document.getElementById('cameraPreview');if(!video||!cameraStream||!video.videoWidth)return;
+ const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);
+ canvas.toBlob(blob=>{if(!blob)return;downloadCameraMedia(blob,'tos-picture-'+Date.now()+'.jpg');const status=document.getElementById('cameraStatus');if(status)status.textContent='Picture saved to your computer downloads.';},'image/jpeg',0.92);
+}
+function toggleCameraRecording(){
+ const button=document.getElementById('cameraRecord'),status=document.getElementById('cameraStatus');if(!cameraStream||!button)return;
+ if(cameraRecorder&&cameraRecorder.state==='recording'){cameraRecorder.stop();button.textContent='Start recording';return;}
+ const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+ try{cameraChunks=[];cameraRecorder=new MediaRecorder(cameraStream,{mimeType:mime});cameraRecorder.ondataavailable=e=>{if(e.data&&e.data.size)cameraChunks.push(e.data);};cameraRecorder.onstop=()=>{const blob=new Blob(cameraChunks,{type:'video/webm'});downloadCameraMedia(blob,'tos-video-'+Date.now()+'.webm');if(status)status.textContent='Video saved to your computer downloads.';};cameraRecorder.start();button.textContent='Stop recording';status.textContent='Recording video…';}catch(error){status.textContent='Could not record video: '+error.message;}
+}
+function downloadCameraMedia(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+function stopCamera(){
+ if(cameraRecorder&&cameraRecorder.state==='recording'){cameraRecorder.onstop=null;cameraRecorder.stop();}
+ cameraRecorder=null;cameraChunks=[];
+ if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;}
+ const preview=document.getElementById('cameraPreview');if(preview)preview.srcObject=null;
+}
+
+let TOS_VERSION = '1.3.1';
+let tosLatestRelease = null;
+async function showTosUpdater(){
+ const content=document.getElementById('windowContent');
+ let installed=TOS_VERSION;
+ try { if (window.tosUpdater) installed=await window.tosUpdater.getVersion(); } catch (_) {}
+ TOS_VERSION=installed;
+ content.innerHTML=`<div style="max-width:560px;margin:8px auto;text-align:center"><div style="font-size:48px">⬆️</div><h2 style="margin:6px 0">Tos Update</h2><p style="color:#b8c6d8">Keep Tos up to date.</p><div class="installed-app-row" style="text-align:left"><div class="app-details"><strong>Installed version</strong><p id="tosInstalledVersion">${installed}</p><strong>Latest version</strong><p id="tosLatestVersion">Not checked yet</p><p id="tosUpdateStatus" style="color:#b8c6d8">Check GitHub for the latest Tos update.</p></div></div><div class="files-toolbar" style="justify-content:center"><button class="store-button" id="tosCheckUpdateButton" onclick="checkTosUpdate()">Check for updates</button><button id="tosInstallUpdateButton" style="display:none" onclick="applyTosUpdate()">Update now</button></div><p style="font-size:12px;color:#aebed0">Tos installs HTML updates into its Windows app data folder. You do not need to run the installer again for these updates.</p></div>`;
+}
+async function checkTosUpdate(){
+ const status=document.getElementById('tosUpdateStatus'),latest=document.getElementById('tosLatestVersion'),check=document.getElementById('tosCheckUpdateButton'),install=document.getElementById('tosInstallUpdateButton');
+ if(!status||!latest)return;
+ if(!window.tosUpdater){status.textContent='The Tos desktop updater is unavailable. Please install the Windows desktop build.';return;}
+ check.disabled=true;status.textContent='Checking GitHub for updates…';latest.textContent='Checking…';install.style.display='none';tosLatestRelease=null;
+ try{
+  const result=await window.tosUpdater.check();
+  latest.textContent=result.latestVersion;
+  TOS_VERSION=result.installedVersion;
+  document.getElementById('tosInstalledVersion').textContent=result.installedVersion;
+  if(!result.available){status.textContent='Tos is up to date.';return;}
+  tosLatestRelease={version:result.latestVersion};status.textContent='Version '+result.latestVersion+' is available.';install.style.display='inline-block';
+ }catch(error){status.textContent='Could not check for updates: '+error.message;latest.textContent='Unavailable';}
+ finally{check.disabled=false;}
+}
+async function applyTosUpdate(){
+ if(!tosLatestRelease||!window.tosUpdater)return;
+ const status=document.getElementById('tosUpdateStatus'),button=document.getElementById('tosInstallUpdateButton');
+ if(!confirm('Install Tos '+tosLatestRelease.version+' now? Tos will reload with the updated version.'))return;
+ button.disabled=true;status.textContent='Downloading and permanently installing the update…';
+ try{
+  await window.tosUpdater.install(tosLatestRelease.version);
+ }catch(error){status.textContent='Update failed: '+error.message;button.disabled=false;}
+}
+
+function openApp(name){
+ if(name!=='Camera')stopCamera();
+ document.getElementById('startMenu').style.display='none';document.getElementById('startButton').setAttribute('aria-expanded','false');document.getElementById('wifiMenu').style.display='none';document.getElementById('appWindow').style.display='block';document.getElementById('windowTitle').textContent=name;const content=document.getElementById('windowContent');content.style.padding='20px';
+ if(name==='Files'){currentFolder='root';editingFile=null;restoreComputerStorage().then(()=>renderFiles());renderFiles();}
+ else if(name==='Browser'){showBrowser();}
+ else if(name==='Camera'){showCamera();}
+ else if(name==='Tos Update'){showTosUpdater();}
+ else if(name==='Settings'){content.innerHTML=`<h2>Settings</h2><div class="settings-layout"><div class="settings-nav"><button class="active" onclick="settingsPage('personalization',this)">Personalization</button><button onclick="settingsPage('display',this)">Display</button><button onclick="settingsPage('appearance',this)">Appearance</button><button onclick="settingsPage('system',this)">System</button><button onclick="settingsPage('about',this)">About</button></div><div class="settings-page" id="settingsPage"></div></div>`;settingsPage('personalization',document.querySelector('.settings-nav button'));}
+ else if(name==='Store')showStore();else if(name==='Delete Apps')showDeleteApps();
+ else if(name==='Notepad'){if(!notepadInstalled){closeApp();return;}content.innerHTML=`<h2>📝 Notepad</h2><p>Write something in Tos Notepad.</p><textarea class="notepad-editor" placeholder="Start typing..."></textarea>`;}
+ else if(name==='Dino Run'){if(!dinoRunInstalled){closeApp();return;}showDinoRun();}
+ else if(name==='Tos Call'){if(!tosCallInstalled){closeApp();return;}showTosCall();}
+ else if(name==='Terminal'){content.innerHTML=`<h2>Tos Terminal</h2><div id="terminalOutput">Tos Terminal Preview<br>Welcome!</div><input id="terminalInput" placeholder="Enter a command..." style="width:80%"><button class="action-button" onclick="runCommand()">Run</button>`;}
+ else if(name==='About'){content.innerHTML=`<h2>About Tos</h2><p>This is Tos, created with ChatGPT and tmandeluxe95.</p><p>I hope you enjoy my OS!</p>`;}
+}
+function renderFiles(){
+ const content=document.getElementById('windowContent');const folder=fileSystem.find(item=>item.id===currentFolder);if(!folder||folder.type!=='folder'){currentFolder='root';renderFiles();return;}
+ const children=fileSystem.filter(item=>item.parent===currentFolder);const breadcrumb=folder.id==='root'?'My Files':'<button onclick="goToFolder(\'root\')">My Files</button> / '+escapeHTML(folder.name);
+ content.innerHTML=`<h2>📁 Tos Files</h2><div class="files-toolbar"><button onclick="goToFolder('root')">Home</button><button onclick="openStandardFolder('Downloads')">⬇ Downloads</button><button onclick="importTosPackage()">📦 Import .Tos</button><button onclick="openStandardFolder('Pictures')">🖼 Pictures</button><button onclick="openStandardFolder('Documents')">📄 Documents</button><button onclick="openStandardFolder('Videos')">🎬 Videos</button><button onclick="openStandardFolder('Trash')">🗑 Trash</button><button onclick="emptyTrash()" style="background:#a83b48">Empty Trash</button><button onclick="createFolder()">＋ New folder</button><button onclick="createFile()">＋ New file</button><button onclick="connectComputerStorage()">${realStorageRoot?'Change computer folder':'Connect computer folder'}</button></div><div class="files-breadcrumb">${breadcrumb}</div><div class="file-list" id="fileList"></div><p style="color:#aebed0;font-size:12px">${realStorageRoot?'Connected to computer storage: '+escapeHTML(realStorageRoot.name):'Using temporary Tos storage. Connect a computer folder to save files directly on your computer.'}</p>`;
+ const list=document.getElementById('fileList');if(children.length===0){list.innerHTML='<p>This folder is empty.</p>';return;}
+ children.forEach(item=>{const row=document.createElement('div');row.className='file-item';row.draggable=true;row.ondragstart=event=>{event.dataTransfer.setData('text/tos-file-id',item.id);event.dataTransfer.effectAllowed='move';};const isTos=item.type==='file'&&/\.tos$/i.test(item.name);const isExe=item.type==='file'&&/\.exe$/i.test(item.name);const icon=document.createElement('span');icon.textContent=item.type==='folder'?'📁':(isTos?'📦':isExe?'🪟':'📄');const name=document.createElement('span');name.className='file-name';name.textContent=item.name;const type=document.createElement('small');type.textContent=item.type==='folder'?'Folder':isTos?'Tos App':isExe?'Windows app (.exe)':'File';const actions=document.createElement('button');actions.className='file-action';actions.textContent='⋯';actions.onclick=event=>{event.stopPropagation();manageItem(item.id);};row.append(icon,name,type,actions);row.onclick=()=>{if(item.type==='folder'){goToFolder(item.id);}else if(isTos||isExe){document.querySelectorAll('.file-item').forEach(entry=>entry.style.background='');row.style.background='#ffffff28';}else{openTextFile(item.id);}};row.ondblclick=()=>{if(isTos)showTosSetup(item.id);else if(isExe)showExeInfo(item.id);};list.appendChild(row);});
+}
+async function importTosPackage(){
+ const picker=document.createElement('input');picker.type='file';picker.accept='.Tos,.tos,application/vnd.tos.app+json,application/json';
+ picker.onchange=async()=>{
+  const file=picker.files&&picker.files[0];if(!file)return;
+  if(!/\.tos$/i.test(file.name)){alert('Please choose a .Tos installer file.');return;}
+  let packageText;try{packageText=await file.text();const pkg=JSON.parse(packageText);if(!pkg||!['Tos Application Package','Tos App Package'].includes(pkg.format)||pkg.formatVersion!==1)throw new Error('Invalid Tos package');}
+  catch(error){alert('That .Tos file is invalid or damaged.');return;}
+  try{
+   let downloads=fileSystem.find(item=>item.parent==='root'&&item.type==='folder'&&item.name.toLowerCase()==='downloads');
+   if(!downloads){downloads={id:makeId(),name:'Downloads',type:'folder',parent:'root'};fileSystem.push(downloads);}
+   const existing=fileSystem.find(item=>item.parent===downloads.id&&item.name===file.name);
+   const stored=existing||{id:makeId(),name:file.name,type:'file',parent:downloads.id,content:''};stored.content=packageText;if(!existing)fileSystem.push(stored);
+   if(realStorageRoot){
+    const downloadsHandle=await realStorageRoot.getDirectoryHandle('Downloads',{create:true});
+    const fileHandle=await downloadsHandle.getFileHandle(file.name,{create:true});
+    const writer=await fileHandle.createWritable();await writer.write(packageText);await writer.close();
+    realStorageHandles.set(downloads.id,downloadsHandle);realStorageHandles.set(stored.id,fileHandle);
+   }
+   saveFileSystem();currentFolder=downloads.id;renderFiles();
+   alert(file.name+' was added to Tos Files → Downloads. Double-click it to open Tos Setup.');
+  }catch(error){alert('Could not import the .Tos file: '+error.message);}
+ };
+ picker.click();
+}
+async function openStandardFolder(name){
+ const existing=fileSystem.find(item=>item.parent==='root'&&item.type==='folder'&&item.name.toLowerCase()===name.toLowerCase());
+ if(existing){goToFolder(existing.id);return;}
+ const item={id:makeId(),name,type:'folder',parent:'root'};
+ if(realStorageRoot){try{const handle=await realStorageRoot.getDirectoryHandle(name,{create:true});realStorageHandles.set(item.id,handle);}catch(error){alert('Could not open or create '+name+': '+error.message);return;}}
+ fileSystem.push(item);saveFileSystem();goToFolder(item.id);
+}
+function goToFolder(id){currentFolder=id;editingFile=null;renderFiles();}
+async function createFolder(){const name=prompt('Enter a folder name:');if(!name||!name.trim())return;if(nameExists(name.trim(),currentFolder)){alert('An item with that name already exists.');return;}const item={id:makeId(),name:name.trim(),type:'folder',parent:currentFolder};if(realStorageRoot){try{const parent=realStorageHandles.get(currentFolder);const handle=await parent.getDirectoryHandle(item.name,{create:true});realStorageHandles.set(item.id,handle);}catch(e){alert('Could not create folder: '+e.message);return;}}fileSystem.push(item);saveFileSystem();renderFiles();}
+async function createFile(){const name=prompt('Enter a file name:','New File.txt');if(!name||!name.trim())return;if(nameExists(name.trim(),currentFolder)){alert('An item with that name already exists.');return;}const item={id:makeId(),name:name.trim(),type:'file',parent:currentFolder,content:''};if(realStorageRoot){try{const parent=realStorageHandles.get(currentFolder);const handle=await parent.getFileHandle(item.name,{create:true});const writer=await handle.createWritable();await writer.write('');await writer.close();realStorageHandles.set(item.id,handle);}catch(e){alert('Could not create file: '+e.message);return;}}fileSystem.push(item);saveFileSystem();openTextFile(item.id);}
+function nameExists(name,parent,exceptId=null){return fileSystem.some(item=>item.parent===parent&&item.id!==exceptId&&item.name.toLowerCase()===name.toLowerCase());}
+function openTextFile(id){
+ const item=fileSystem.find(entry=>entry.id===id);if(!item||item.type!=='file')return;
+ if(/\.tos$/i.test(item.name)){showTosSetup(id);return;}
+ editingFile=id;const content=document.getElementById('windowContent');content.innerHTML=`<h2>📄 Text Editor</h2><p>File name</p><input class="file-editor-title" id="editorName"><textarea class="file-editor" id="editorContent" placeholder="Start writing..."></textarea><div class="files-toolbar"><button onclick="saveTextFile()">Save</button><button onclick="renderFiles()">Back to Files</button></div>`;document.getElementById('editorName').value=item.name;document.getElementById('editorContent').value=item.content||'';
+}
+function showExeInfo(id){
+ const item=fileSystem.find(entry=>entry.id===id);if(!item||item.type!=='file'||!/\.exe$/i.test(item.name))return;
+ const content=document.getElementById('windowContent');
+ const size=item.content?new Blob([item.content]).size:0;
+ content.innerHTML=`<div style="max-width:540px;margin:12px auto;text-align:center"><div style="font-size:52px">🪟</div><h2>Windows Application</h2><p style="font-weight:bold">${escapeHTML(item.name)}</p><p style="color:#b8c6d8">Type: Windows executable (.exe)</p><p style="color:#b8c6d8">This file is visible in Tos Files. Running Windows programs requires a Windows-compatible execution layer, which is not included in this browser-based Tos preview.</p><div class="files-toolbar" style="justify-content:center"><button onclick="renderFiles()">Back to Files</button></div></div>`;
+}
+function showTosSetup(id){
+ const item=fileSystem.find(entry=>entry.id===id);const content=document.getElementById('windowContent');if(!item||item.type!=='file')return;
+ let pkg;try{pkg=JSON.parse(item.content||'');}catch(error){content.innerHTML=`<h2>📦 Tos Setup</h2><p>This .Tos file could not be opened. The installer package is invalid or damaged.</p><div class="files-toolbar"><button onclick="renderFiles()">Back to Files</button></div>`;return;}
+ const validFormat=pkg&&['Tos Application Package','Tos App Package'].includes(pkg.format)&&pkg.formatVersion===1;
+ const supported=validFormat&&['tos.notepad','tos.dinorun','tos.call'].includes(pkg.appId);
+ const appName=escapeHTML(String(pkg.name||'Unknown app'));const version=escapeHTML(String(pkg.version||'Unknown'));const publisher=escapeHTML(String(pkg.publisher||'Unknown publisher'));const description=escapeHTML(String(pkg.description||'No description provided.'));
+ content.innerHTML=`<div style="max-width:540px;margin:8px auto"><div style="font-size:42px;text-align:center">📦</div><h2 style="text-align:center;margin:8px 0">Tos App Setup</h2><p style="text-align:center;color:#b8c6d8">Review this app before installing it.</p><div class="installed-app-row"><div class="app-details"><strong>${appName}</strong><p>${description}</p><p>Version: ${version}</p><p>Publisher: ${publisher}</p></div></div>${!validFormat?'<p style="color:#ffb4b4">This is not a valid Tos application package.</p>':!supported?'<p style="color:#ffcf83">This app package is not supported by this Tos Desktop preview.</p>':'<p style="color:#b8c6d8">Ready to install. The app will be added to your Tos launcher and Start menu.</p>'}<div class="files-toolbar"><button class="store-button" ${supported?'':'disabled'} onclick="installTosPackage('${id}')">Install</button><button onclick="renderFiles()">Cancel</button></div></div>`;
+}
+function installTosPackage(id){
+ const item=fileSystem.find(entry=>entry.id===id);if(!item||item.type!=='file')return;
+ let pkg;try{pkg=JSON.parse(item.content||'');}catch(error){alert('This Tos package is damaged.');return;}
+ if(!pkg||pkg.format!=='Tos Application Package'&&pkg.format!=='Tos App Package'||pkg.formatVersion!==1){alert('This is not a valid Tos application package.');return;}
+ try{
+  if(pkg.appId==='tos.notepad'){localStorage.setItem(NOTEPAD_KEY,'true');notepadInstalled=true;}
+  else if(pkg.appId==='tos.dinorun'){localStorage.setItem(DINORUN_KEY,'true');dinoRunInstalled=true;}
+  else if(pkg.appId==='tos.call'){localStorage.setItem(TOSCALL_KEY,'true');tosCallInstalled=true;}
+  else{alert('This app is not supported by this Tos Desktop preview.');return;}
+ }catch(error){alert('Could not install this app: '+error.message);return;}
+ renderInstalledApps();const content=document.getElementById('windowContent');content.innerHTML=`<div style="text-align:center;padding:35px 10px"><div style="font-size:48px">✅</div><h2>${escapeHTML(String(pkg.name||'App'))} installed!</h2><p>The app is now available in your Tos launcher and Start menu.</p><div class="files-toolbar" style="justify-content:center"><button onclick="openApp('${pkg.appId==='tos.notepad'?'Notepad':pkg.appId==='tos.dinorun'?'Dino Run':'Tos Call'}')">Open app</button><button onclick="renderFiles()">Back to Files</button></div></div>`;
+}
+async function saveTextFile(){const item=fileSystem.find(entry=>entry.id===editingFile);if(!item)return;const name=document.getElementById('editorName').value.trim();const content=document.getElementById('editorContent').value;if(!name){alert('Please enter a file name.');return;}if(nameExists(name,item.parent,item.id)){alert('An item with that name already exists.');return;}if(realStorageRoot){try{const parent=realStorageHandles.get(item.parent);let handle=realStorageHandles.get(item.id);if(name!==item.name){const newHandle=await parent.getFileHandle(name,{create:true});const writer=await newHandle.createWritable();await writer.write(content);await writer.close();await parent.removeEntry(item.name);handle=newHandle;realStorageHandles.set(item.id,handle);}else{const writer=await handle.createWritable();await writer.write(content);await writer.close();}}catch(e){alert('Could not save to computer storage: '+e.message);return;}}item.name=name;item.content=content;saveFileSystem();alert('File saved!');openTextFile(item.id);}
+let trashMoveState=null;
+let trashIconWasMoved=false;
+function updateDesktopTrashIcon(){
+ const trash=fileSystem.find(item=>item.parent==='root'&&item.type==='folder'&&item.name==='Trash');
+ const count=trash?fileSystem.filter(item=>item.parent===trash.id).length:0;
+ const icon=document.getElementById('desktopTrashIcon');
+ const countLabel=document.getElementById('desktopTrashCount');
+ const target=document.getElementById('desktopTrash');
+ if(icon)icon.textContent=count?'🗑️':'🗑️';
+ if(countLabel)countLabel.textContent=count?`${count} item${count===1?'':'s'}`:'Empty';
+ if(target)target.title=count?`Recycle Bin — ${count} item(s). Drop files here to move them to Trash.`:'Recycle Bin — Empty. Drop files here to move them to Trash.';
+}
+function startTrashMove(event){
+ if(event.button!==0)return;
+ const target=document.getElementById('desktopTrash');
+ const rect=target.getBoundingClientRect();
+ trashMoveState={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top,moved:false};
+ target.setPointerCapture(event.pointerId);
+}
+function moveTrashIcon(event){
+ if(!trashMoveState||trashMoveState.pointerId!==event.pointerId)return;
+ const dx=event.clientX-trashMoveState.startX,dy=event.clientY-trashMoveState.startY;
+ if(Math.abs(dx)>4||Math.abs(dy)>4)trashMoveState.moved=true;
+ if(!trashMoveState.moved)return;
+ const target=document.getElementById('desktopTrash');
+ target.style.left=Math.max(0,Math.min(innerWidth-target.offsetWidth,trashMoveState.left+dx))+'px';
+ target.style.top=Math.max(0,Math.min(innerHeight-target.offsetHeight-58,trashMoveState.top+dy))+'px';
+}
+function endTrashMove(event){
+ if(!trashMoveState||trashMoveState.pointerId!==event.pointerId)return;
+ trashIconWasMoved=trashMoveState.moved;
+ trashMoveState=null;
+ if(trashIconWasMoved)setTimeout(()=>trashIconWasMoved=false,250);
+}
+async function openDesktopTrash(){
+ if(trashIconWasMoved){trashIconWasMoved=false;return;}
+ const trash=await ensureTrashFolder();
+ openApp('Files');
+ await restoreComputerStorage();
+ const refreshed=fileSystem.find(item=>item.parent==='root'&&item.type==='folder'&&item.name==='Trash')||trash;
+ currentFolder=refreshed.id;
+ renderFiles();
+}
+function desktopTrashDragOver(event){
+ if(!event.dataTransfer||!Array.from(event.dataTransfer.types).includes('text/tos-file-id'))return;
+ event.preventDefault();event.dataTransfer.dropEffect='move';
+ document.getElementById('desktopTrash')?.classList.add('drop-ready');
+}
+function desktopTrashDragLeave(event){
+ if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.classList.remove('drop-ready');
+}
+async function desktopTrashDrop(event){
+ event.preventDefault();event.currentTarget.classList.remove('drop-ready');
+ const id=event.dataTransfer?.getData('text/tos-file-id');
+ if(!id)return;
+ const item=fileSystem.find(entry=>entry.id===id);
+ if(!item)return;
+ if(item.id==='root'||(item.name==='Trash'&&item.parent==='root')){alert('You cannot move this folder to the Recycle Bin.');return;}
+ await moveItemToTrash(id);
+}
+
+async function ensureTrashFolder(){
+ let trash=fileSystem.find(item=>item.parent==='root'&&item.type==='folder'&&item.name==='Trash');
+ if(!trash){trash={id:'tos_trash',name:'Trash',type:'folder',parent:'root'};fileSystem.push(trash);}
+ if(realStorageRoot&&!realStorageHandles.has(trash.id)){
+  const handle=await realStorageRoot.getDirectoryHandle('Trash',{create:true});realStorageHandles.set(trash.id,handle);
+ }
+ saveFileSystem();return trash;
+}
+async function copyEntryToTrash(sourceHandle,destDir,name){
+ if(sourceHandle.kind==='file'){
+  const sourceFile=await sourceHandle.getFile();const dest=await destDir.getFileHandle(name,{create:true});const writer=await dest.createWritable();await writer.write(await sourceFile.arrayBuffer());await writer.close();
+ }else{
+  const dest=await destDir.getDirectoryHandle(name,{create:true});
+  for await(const [childName,childHandle] of sourceHandle.entries())await copyEntryToTrash(childHandle,dest,childName);
+ }
+}
+async function moveItemToTrash(id){
+ const item=fileSystem.find(entry=>entry.id===id);if(!item||item.id==='root'||item.name==='Trash'&&item.parent==='root')return;
+ const trash=await ensureTrashFolder();
+ if(realStorageRoot){
+  try{
+   const sourceParent=realStorageHandles.get(item.parent);const sourceHandle=realStorageHandles.get(item.id);const trashHandle=realStorageHandles.get(trash.id);
+   if(!sourceParent||!sourceHandle||!trashHandle)throw new Error('Storage folder is not available. Reconnect your computer folder and try again.');
+   let targetName=item.name;let n=1;while(fileSystem.some(x=>x.parent===trash.id&&x.name.toLowerCase()===targetName.toLowerCase())){const dot=item.name.lastIndexOf('.');targetName=dot>0?item.name.slice(0,dot)+` (${n++})`+item.name.slice(dot):item.name+` (${n++})`;}
+   await copyEntryToTrash(sourceHandle,trashHandle,targetName);await sourceParent.removeEntry(item.name,{recursive:true});item.name=targetName;
+   // Refresh handles by rescanning the selected folder so Trash contents are addressable.
+   await scanRealStorage();
+   const refreshedTrash=fileSystem.find(x=>x.parent==='root'&&x.type==='folder'&&x.name==='Trash');if(refreshedTrash)currentFolder=refreshedTrash.id;
+   saveFileSystem();updateDesktopTrashIcon();renderFiles();return;
+  }catch(error){alert('Could not move item to Trash: '+error.message);return;}
+ }
+ item.parent=trash.id;saveFileSystem();updateDesktopTrashIcon();renderFiles();
+}
+async function emptyTrash(){
+ const trash=await ensureTrashFolder();const items=fileSystem.filter(item=>item.parent===trash.id);
+ if(!items.length){alert('Trash is already empty.');return;}
+ if(!confirm(`Permanently delete ${items.length} item(s) in Trash? This cannot be undone.`))return;
+ if(realStorageRoot){try{const handle=realStorageHandles.get(trash.id);for(const item of items)await handle.removeEntry(item.name,{recursive:true});}catch(error){alert('Could not empty Trash: '+error.message);return;}}
+ items.forEach(item=>deleteItemAndChildren(item.id));saveFileSystem();updateDesktopTrashIcon();if(currentFolder===trash.id)renderFiles();alert('Trash emptied.');
+}
+async function manageItem(id){const item=fileSystem.find(entry=>entry.id===id);if(!item)return;const choice=prompt('Manage: '+item.name+'\n\nType R to rename or D to move to Trash.');if(!choice)return;if(choice.toLowerCase()==='r'){const newName=prompt('Enter the new name:',item.name);if(!newName||!newName.trim())return;if(nameExists(newName.trim(),item.parent,item.id)){alert('An item with that name already exists.');return;}if(realStorageRoot){if(item.type==='folder'){alert('Folder renaming is not supported yet.');return;}try{const parent=realStorageHandles.get(item.parent);const oldHandle=realStorageHandles.get(item.id);const file=await oldHandle.getFile();const newHandle=await parent.getFileHandle(newName.trim(),{create:true});const writer=await newHandle.createWritable();await writer.write(await file.arrayBuffer());await writer.close();await parent.removeEntry(item.name);realStorageHandles.set(item.id,newHandle);}catch(e){alert('Could not rename file: '+e.message);return;}}item.name=newName.trim();saveFileSystem();renderFiles();}else if(choice.toLowerCase()==='d'){if(item.id==='root'||(item.name==='Trash'&&item.parent==='root')){alert('You cannot move this folder to Trash.');return;}if(!confirm('Move '+item.name+' to Trash?'))return;await moveItemToTrash(id);}}
+function deleteItemAndChildren(id){const children=fileSystem.filter(item=>item.parent===id);children.forEach(child=>deleteItemAndChildren(child.id));realStorageHandles.delete(id);fileSystem=fileSystem.filter(item=>item.id!==id);}
+
+function settingsPage(page,button){
+ document.querySelectorAll('.settings-nav button').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ const area=document.getElementById('settingsPage');
+ if(page==='personalization'){
+  area.innerHTML=`<h3>Desktop wallpapers</h3><p>Choose a wallpaper for your Tos desktop. Your choice is saved automatically.</p>
+   <div class="wallpaper-grid">
+    <button class="wallpaper-card" onclick="wallpaper('sunset')"><div class="wallpaper-preview" style="background:linear-gradient(180deg,#32105c,#8b287b 30%,#ed694f 62%,#ffb45e 82%,#392047)"></div><strong>Sunset</strong><small>Original Tos wallpaper</small></button>
+    <button class="wallpaper-card" onclick="wallpaper('blueTeal')"><div class="wallpaper-preview" style="background-image:url('https://png.pngtree.com/thumb_back/fw800/background/20240522/pngtree-abstract-blurred-light-blue-teal-backdrop-vintage-style-soft-background-image_15684351.jpg');background-color:#4b9fa9"></div><strong>Blue Teal</strong><small>Soft blurred backdrop</small></button>
+    <button class="wallpaper-card" onclick="wallpaper('tealWaves')"><div class="wallpaper-preview" style="background-image:url('https://img.freepik.com/premium-photo/textured-abstract-waves-shades-blue-teal-wallpaper_935212-75450.jpg');background-color:#176b83"></div><strong>Teal Waves</strong><small>Textured blue waves</small></button>
+    <button class="wallpaper-card" onclick="wallpaper('blue')"><div class="wallpaper-preview" style="background:linear-gradient(135deg,#07152f,#123d70)"></div><strong>Deep Blue</strong><small>Built-in gradient</small></button>
+    <button class="wallpaper-card" onclick="wallpaper('purple')"><div class="wallpaper-preview" style="background:linear-gradient(135deg,#241044,#663399)"></div><strong>Purple</strong><small>Built-in gradient</small></button>
+    <button class="wallpaper-card" onclick="wallpaper('dark')"><div class="wallpaper-preview" style="background:linear-gradient(135deg,#111,#333)"></div><strong>Dark</strong><small>Built-in gradient</small></button>
+   </div>`;
+ }else if(page==='display'){
+  area.innerHTML=`<h3>Display</h3><p>Adjust screen brightness.</p>
+   <input type="range" min="40" max="100" value="100"
+   oninput="document.body.style.filter='brightness('+this.value+'%)'">`;
+ }else if(page==='appearance'){
+  area.innerHTML=`<h3>Appearance</h3><p>Choose your appearance.</p>
+   <button onclick="theme('dark')">Dark mode</button>
+   <button onclick="theme('light')">Light mode</button>`;
+ }else if(page==='system'){
+  area.innerHTML=`<h3>System Information</h3>
+   <p><b>Device:</b> Tos Desktop</p><p><b>Version:</b> ${TOS_VERSION}</p>
+   <p id="resolution"></p><p id="storage">Checking storage...</p>
+   <p id="uptime"></p><p id="status">Status: Tos is running</p>
+   <button onclick="loadSystemInfo()">Refresh information</button>`;
+  loadSystemInfo();
+ }else if(page==='about'){
+  area.innerHTML=`<h3>About Tos</h3><p>Tos Desktop</p>
+   <p>Version ${TOS_VERSION}</p><p>Designed as a custom desktop project.</p>`;
+ }
+}
+
+function loadSystemInfo(){
+ const resolution=document.getElementById('resolution');
+ if(resolution)resolution.textContent='Screen resolution: '+screen.width+' × '+screen.height;
+ const uptime=document.getElementById('uptime');
+ if(uptime)uptime.textContent='Session uptime: '+Math.floor((Date.now()-startedAt)/1000)+' seconds';
+ const storage=document.getElementById('storage');
+ if(storage){
+  storage.textContent='Storage: Checking...';
+  if(realStorageRoot){
+   storage.textContent='Computer folder connected: '+realStorageRoot.name+' (Tos can save files there).';
+  }else if(navigator.storage&&navigator.storage.estimate){
+   navigator.storage.estimate().then(info=>{
+    const current=document.getElementById('storage');
+    if(current)current.textContent='Temporary browser storage used: '+Math.round((info.usage||0)/1048576)+' MB';
+   }).catch(()=>{
+    const current=document.getElementById('storage');
+    if(current)current.textContent='Storage information unavailable';
+   });
+  }else storage.textContent='Storage information unavailable';
+ }
+}
+
+function wallpaper(color){
+ const backgrounds={
+  blue:'linear-gradient(135deg,#07152f,#123d70)',
+  dark:'linear-gradient(135deg,#111,#333)',
+  purple:'linear-gradient(135deg,#241044,#663399)',
+  sunset:'linear-gradient(180deg,#32105c 0%,#8b287b 30%,#ed694f 62%,#ffb45e 82%,#392047 100%)'
+ };
+ const images={
+  blueTeal:'https://png.pngtree.com/thumb_back/fw800/background/20240522/pngtree-abstract-blurred-light-blue-teal-backdrop-vintage-style-soft-background-image_15684351.jpg',
+  tealWaves:'https://img.freepik.com/premium-photo/textured-abstract-waves-shades-blue-teal-wallpaper_935212-75450.jpg'
+ };
+ if(images[color]){
+  document.body.style.background='linear-gradient(135deg,#347f91,#9bd5d5)';
+  document.body.style.backgroundImage=`url("${images[color]}")`;
+  document.body.style.backgroundSize='cover';
+  document.body.style.backgroundPosition='center';
+  document.body.style.backgroundRepeat='no-repeat';
+ }else{
+  document.body.style.background=backgrounds[color]||backgrounds.sunset;
+  document.body.style.backgroundSize='cover';
+  document.body.style.backgroundPosition='center';
+  document.body.style.backgroundRepeat='no-repeat';
+ }
+ try{localStorage.setItem('tos_desktop_wallpaper_v1',color);}catch(error){}
+}
+
+function restoreWallpaper(){
+ try{const saved=localStorage.getItem('tos_desktop_wallpaper_v1');if(saved)wallpaper(saved);}catch(error){}
+}
+
+function theme(mode){
+ if(mode==='light'){
+  document.body.style.color='#111';
+  document.querySelector('.launcher').style.background='#e5edf7';
+ }else{
+  document.body.style.color='white';
+  document.querySelector('.launcher').style.background='#102c50dd';
+ }
+}
+
+let browserHistory=[];
+let browserHistoryIndex=-1;
+function showBrowser(){
+ const content=document.getElementById('windowContent');
+ content.style.padding='12px';
+ browserHistory=[];browserHistoryIndex=-1;
+ if(!wifiOn||!connectedNetwork){
+  content.innerHTML=`<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px">
+   <div style="font-size:48px;margin-bottom:12px">📵</div>
+   <h2 style="margin:0 0 8px">No internet connection</h2>
+   <p style="color:#b8c6d8;max-width:390px">Tos Browser cannot start until Wi-Fi is turned on and connected to a network.</p>
+   <p style="color:#aebed0;font-size:12px">Connect using the Wi-Fi icon on the taskbar.</p>
+   <button class="store-button" onclick="closeApp();toggleWifi()">Open Wi-Fi</button>
+  </div>`;
+  return;
+ }
+ content.innerHTML=`<div class="browser-shell">
+  <div class="browser-toolbar">
+   <button id="browserBack" onclick="browserGo(-1)" title="Back" disabled>←</button>
+   <button id="browserForward" onclick="browserGo(1)" title="Forward" disabled>→</button>
+   <button onclick="browserReload()" title="Reload">⟳</button>
+   <button onclick="browserHome()" title="Home">⌂</button>
+   <input class="browser-address" id="browserAddress" type="text" placeholder="Search or enter website address" onkeydown="if(event.key==='Enter')navigateBrowser()">
+   <button onclick="navigateBrowser()">Go</button>
+   <button onclick="browserOpenExternal()" title="Open this website in your regular browser">↗ Open in tab</button>
+  </div>
+  <div class="browser-viewport"><iframe id="browserFrame" title="Tos Browser" src="https://www.google.com/webhp?igu=1" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe></div>
+  <p class="browser-hint">Tos Browser · If a website refuses to load inside Tos, select “Open in tab” to view it in your regular browser. Some sites block embedded browsers for security.</p>
+ </div>`;
+ const address=document.getElementById('browserAddress');address.value='https://www.google.com/webhp?igu=1';
+ browserHistory=[address.value];browserHistoryIndex=0;updateBrowserButtons();
+}
+function browserResolveAddress(value){
+ const text=value.trim();if(!text)return null;
+ if(/^https?:\/\//i.test(text))return text;
+ if(/^localhost(?::\d+)?(?:\/.*)?$/i.test(text)||/^(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:\/.*)?$/.test(text))return 'http://'+text;
+ if(/^[^\s.]+\.[^\s]+$/.test(text))return 'https://'+text;
+ return 'https://www.google.com/search?igu=1&q='+encodeURIComponent(text);
+}
+function navigateBrowser(){
+ if(!wifiOn||!connectedNetwork){showBrowser();return;}
+ const address=document.getElementById('browserAddress');if(!address)return;
+ const url=browserResolveAddress(address.value);if(!url)return;
+ address.value=url;const frame=document.getElementById('browserFrame');if(frame)frame.src=url;
+ browserHistory=browserHistory.slice(0,browserHistoryIndex+1);browserHistory.push(url);browserHistoryIndex=browserHistory.length-1;updateBrowserButtons();
+}
+function browserGo(direction){
+ if(!wifiOn||!connectedNetwork){showBrowser();return;}
+ const next=browserHistoryIndex+direction;if(next<0||next>=browserHistory.length)return;
+ browserHistoryIndex=next;const url=browserHistory[next];const address=document.getElementById('browserAddress');const frame=document.getElementById('browserFrame');if(address)address.value=url;if(frame)frame.src=url;updateBrowserButtons();
+}
+function browserOpenExternal(){
+ if(!wifiOn||!connectedNetwork){showBrowser();return;}
+ const address=document.getElementById('browserAddress');if(!address)return;
+ const url=browserResolveAddress(address.value||'https://www.google.com');if(!url)return;
+ window.open(url,'_blank','noopener,noreferrer');
+}
+function browserReload(){if(!wifiOn||!connectedNetwork){showBrowser();return;}const frame=document.getElementById('browserFrame');if(frame){try{frame.contentWindow.location.reload();}catch(error){frame.src=frame.src;}}}
+function browserHome(){const address=document.getElementById('browserAddress');if(address){address.value='https://www.google.com/webhp?igu=1';navigateBrowser();}}
+function updateBrowserButtons(){
+ const back=document.getElementById('browserBack'),forward=document.getElementById('browserForward');
+ if(back)back.disabled=browserHistoryIndex<=0;if(forward)forward.disabled=browserHistoryIndex>=browserHistory.length-1;
+}
+
+function runCommand(){
+ const input=document.getElementById('terminalInput');
+ const output=document.getElementById('terminalOutput');
+ if(!input||!input.value.trim())return;
+ const command=input.value.trim();
+ output.innerHTML+=' <br>&gt; '+escapeHTML(command)+'<br>Command received.';
+ input.value='';
+}
+
+function escapeHTML(value){
+ return value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function closeApp(){stopDinoRun();stopCamera();document.getElementById('appWindow').style.display='none';}
+
+function toggleStart(event){
+ if(event)event.stopPropagation();
+ const menu=document.getElementById('startMenu');
+ const button=document.getElementById('startButton');
+ const opening=menu.style.display!=='block';
+ menu.style.display=opening?'block':'none';
+ button.setAttribute('aria-expanded',String(opening));
+ document.getElementById('wifiMenu').style.display='none';
+ document.getElementById('volumeMenu').style.display='none';
+}
+
+function toggleWifi(){
+ const menu=document.getElementById('wifiMenu');
+ menu.style.display=menu.style.display==='block'?'none':'block';
+ document.getElementById('startMenu').style.display='none';
+ document.getElementById('volumeMenu').style.display='none';
+ updateWifiUI();
+}
+
+function toggleVolume(){
+ const menu=document.getElementById('volumeMenu');
+ menu.style.display=menu.style.display==='block'?'none':'block';
+ document.getElementById('wifiMenu').style.display='none';
+ document.getElementById('startMenu').style.display='none';
+ updateVolumeUI();
+}
+
+function setMasterVolume(value){
+ masterVolume=Math.max(0,Math.min(1,Number(value)/100));
+ if(masterVolume>0)volumeMuted=false;
+ updateVolumeUI();
+}
+
+function toggleMute(){volumeMuted=!volumeMuted;updateVolumeUI();}
+
+function updateVolumeUI(){
+ const slider=document.getElementById('volumeSlider');
+ const level=document.getElementById('volumeLevel');
+ const button=document.getElementById('volumeButton');
+ const mute=document.getElementById('muteButton');
+ if(slider)slider.value=Math.round(masterVolume*100);
+ if(level)level.textContent=Math.round(masterVolume*100)+'%';
+ if(button)button.textContent=volumeMuted||masterVolume===0?'🔇':(masterVolume<0.35?'🔈':'🔊');
+ if(mute)mute.textContent=volumeMuted?'Unmute':'Mute';
+}
+
+function playTestSound(type){
+ if(volumeMuted||masterVolume===0)return;
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ if(!audioContext)audioContext=new AudioCtx();
+ if(audioContext.state==='suspended')audioContext.resume();
+ const now=audioContext.currentTime;
+ const sounds={
+  startup:[{f:523.25,t:0,d:.16},{f:659.25,t:.16,d:.16},{f:783.99,t:.32,d:.28}],
+  notification:[{f:880,t:0,d:.12},{f:1174.66,t:.13,d:.2}],
+  alert:[{f:440,t:0,d:.18},{f:330,t:.2,d:.22}]
+ };
+ (sounds[type]||sounds.notification).forEach(note=>{
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(note.f,now+note.t);
+  gain.gain.setValueAtTime(0,now+note.t);
+  gain.gain.linearRampToValueAtTime(0.22*masterVolume,now+note.t+.015);
+  gain.gain.setValueAtTime(0.22*masterVolume,now+note.t+Math.max(.02,note.d-.04));
+  gain.gain.linearRampToValueAtTime(0,now+note.t+note.d);
+  osc.connect(gain);gain.connect(audioContext.destination);
+  osc.start(now+note.t);osc.stop(now+note.t+note.d+.02);
+ });
+}
+
+function updateWifiUI(){
+ const status=document.getElementById('wifiStatus');
+ const power=document.getElementById('wifiPower');
+ const button=document.getElementById('wifiButton');
+ const networks=document.getElementById('wifiNetworks');
+ if(status)status.textContent=!wifiOn?'Wi-Fi is off':(connectedNetwork?'Connected to '+connectedNetwork:'Not connected');
+ if(power)power.textContent=wifiOn?'Turn Wi-Fi off':'Turn Wi-Fi on';
+ if(button)button.textContent=!wifiOn?'📵':(connectedNetwork?'📶':'📡');
+ if(networks){
+  networks.innerHTML=['Home Wi-Fi','Guest Network','Tos Network'].map(name=>
+   `<button onclick="connectNetwork('${name}')" ${!wifiOn?'disabled style="opacity:.45;cursor:not-allowed"':''}>${name}${connectedNetwork===name?' · Connected':' · Connect'}</button>`
+  ).join('');
+ }
+}
+
+function toggleWifiPower(){
+ wifiOn=!wifiOn;
+ if(!wifiOn)connectedNetwork='';
+ updateWifiUI();
+ if(document.getElementById('windowTitle').textContent==='Browser'&&document.getElementById('appWindow').style.display==='block')showBrowser();
+}
+
+function connectNetwork(name){
+ if(!wifiOn)return;
+ connectedNetwork=name;
+ updateWifiUI();
+ document.getElementById('wifiMenu').style.display='none';
+ if(document.getElementById('windowTitle').textContent==='Browser'&&document.getElementById('appWindow').style.display==='block')showBrowser();
+}
+
+function updateClock(){
+ document.getElementById('clock').textContent=new Date().toLocaleTimeString([],{
+  hour:'2-digit',minute:'2-digit'
+ });
+}
+
+const TOS_TRANSLATIONS={
+ es:{'Tos Desktop':'Escritorio Tos','Recycle Bin':'Papelera de reciclaje','Files':'Archivos','Browser':'Navegador','Camera':'Cámara','Tos Update':'Actualización de Tos','Settings':'Configuración','Store':'Tienda','Delete Apps':'Desinstalar aplicaciones','Terminal':'Terminal','About':'Acerca de','Tos Start':'Inicio de Tos','Wi-Fi':'Wi-Fi','Not connected':'No conectado','Turn Wi-Fi off':'Apagar Wi-Fi','Available networks':'Redes disponibles','(HTML test list)':'(lista de prueba HTML)','Home Wi-Fi · Connect':'Wi-Fi doméstico · Conectar','Guest Network · Connect':'Red de invitados · Conectar','Tos Network · Connect':'Red Tos · Conectar','Sound':'Sonido','Mute':'Silenciar','Startup':'Inicio','Notification':'Notificación','Alert':'Alerta','Built-in test sounds. Audio plays through your computer\'s speakers.':'Sonidos de prueba integrados. El audio se reproduce por los altavoces del equipo.','Search':'Buscar','Welcome to Tos':'Bienvenido a Tos','Let\'s get your desktop ready. This quick setup only appears the first time Tos starts on this browser.':'Preparemos tu escritorio. Esta configuración rápida solo aparece la primera vez que Tos se inicia en este navegador.','What should we call you?':'¿Cómo te llamamos?','(optional)':'(opcional)','Choose your language':'Elige tu idioma','Enter your name':'Escribe tu nombre','Get started':'Comenzar','Check for updates':'Buscar actualizaciones','Update now':'Actualizar ahora','Installed version':'Versión instalada','Latest version':'Última versión','Not checked yet':'Aún no se ha comprobado','Keep Tos up to date.':'Mantén Tos actualizado.','Close':'Cerrar','Cancel':'Cancelar','Save':'Guardar','Delete':'Eliminar','Rename':'Cambiar nombre','New folder':'Nueva carpeta','New file':'Nuevo archivo','Downloads':'Descargas','Pictures':'Imágenes','Documents':'Documentos','Videos':'Vídeos','Trash':'Papelera','Empty Trash':'Vaciar papelera','Back':'Atrás','Forward':'Adelante','Reload':'Recargar','Home':'Inicio','Go':'Ir','Install':'Instalar','Download':'Descargar','Open':'Abrir','No results':'Sin resultados','Volume':'Volumen'},
+ fr:{'Tos Desktop':'Bureau Tos','Recycle Bin':'Corbeille','Files':'Fichiers','Browser':'Navigateur','Camera':'Caméra','Tos Update':'Mise à jour Tos','Settings':'Paramètres','Store':'Boutique','Delete Apps':'Désinstaller des applications','Terminal':'Terminal','About':'À propos','Tos Start':'Démarrer Tos','Wi-Fi':'Wi-Fi','Not connected':'Non connecté','Turn Wi-Fi off':'Désactiver le Wi-Fi','Available networks':'Réseaux disponibles','Sound':'Son','Mute':'Muet','Startup':'Démarrage','Notification':'Notification','Alert':'Alerte','Search':'Rechercher','Welcome to Tos':'Bienvenue dans Tos','Let\'s get your desktop ready. This quick setup only appears the first time Tos starts on this browser.':'Préparons votre bureau. Cette configuration rapide apparaît uniquement au premier démarrage de Tos dans ce navigateur.','What should we call you?':'Comment devons-nous vous appeler ?','(optional)':'(facultatif)','Choose your language':'Choisissez votre langue','Enter your name':'Saisissez votre nom','Get started':'Commencer','Check for updates':'Rechercher des mises à jour','Update now':'Mettre à jour','Installed version':'Version installée','Latest version':'Dernière version','Not checked yet':'Pas encore vérifié','Keep Tos up to date.':'Gardez Tos à jour.','Close':'Fermer','Cancel':'Annuler','Save':'Enregistrer','Delete':'Supprimer','Rename':'Renommer','Downloads':'Téléchargements','Pictures':'Images','Documents':'Documents','Videos':'Vidéos','Trash':'Corbeille','Empty Trash':'Vider la corbeille','Back':'Retour','Forward':'Suivant','Reload':'Actualiser','Home':'Accueil','Go':'Aller','Install':'Installer','Download':'Télécharger','Open':'Ouvrir','Volume':'Volume'},
+ de:{'Tos Desktop':'Tos-Desktop','Recycle Bin':'Papierkorb','Files':'Dateien','Browser':'Browser','Camera':'Kamera','Tos Update':'Tos-Update','Settings':'Einstellungen','Store':'Store','Delete Apps':'Apps deinstallieren','Terminal':'Terminal','About':'Über','Tos Start':'Tos-Start','Wi-Fi':'WLAN','Not connected':'Nicht verbunden','Turn Wi-Fi off':'WLAN ausschalten','Available networks':'Verfügbare Netzwerke','Sound':'Ton','Mute':'Stumm','Startup':'Start','Notification':'Benachrichtigung','Alert':'Alarm','Search':'Suchen','Welcome to Tos':'Willkommen bei Tos','Let\'s get your desktop ready. This quick setup only appears the first time Tos starts on this browser.':'Richten wir deinen Desktop ein. Diese Schnellinstallation erscheint nur beim ersten Start von Tos in diesem Browser.','What should we call you?':'Wie sollen wir dich nennen?','(optional)':'(optional)','Choose your language':'Sprache auswählen','Enter your name':'Namen eingeben','Get started':'Loslegen','Check for updates':'Nach Updates suchen','Update now':'Jetzt aktualisieren','Installed version':'Installierte Version','Latest version':'Neueste Version','Not checked yet':'Noch nicht geprüft','Keep Tos up to date.':'Halte Tos auf dem neuesten Stand.','Close':'Schließen','Cancel':'Abbrechen','Save':'Speichern','Delete':'Löschen','Rename':'Umbenennen','Downloads':'Downloads','Pictures':'Bilder','Documents':'Dokumente','Videos':'Videos','Trash':'Papierkorb','Empty Trash':'Papierkorb leeren','Back':'Zurück','Forward':'Vorwärts','Reload':'Neu laden','Home':'Startseite','Go':'Los','Install':'Installieren','Download':'Herunterladen','Open':'Öffnen','Volume':'Lautstärke'},
+ pt:{'Tos Desktop':'Área de trabalho Tos','Recycle Bin':'Lixeira','Files':'Arquivos','Browser':'Navegador','Camera':'Câmera','Tos Update':'Atualização do Tos','Settings':'Configurações','Store':'Loja','Delete Apps':'Desinstalar aplicativos','Terminal':'Terminal','About':'Sobre','Tos Start':'Iniciar Tos','Wi-Fi':'Wi-Fi','Not connected':'Não conectado','Turn Wi-Fi off':'Desativar Wi-Fi','Available networks':'Redes disponíveis','Sound':'Som','Mute':'Silenciar','Startup':'Inicialização','Notification':'Notificação','Alert':'Alerta','Search':'Pesquisar','Welcome to Tos':'Bem-vindo ao Tos','Let\'s get your desktop ready. This quick setup only appears the first time Tos starts on this browser.':'Vamos preparar sua área de trabalho. Esta configuração rápida aparece apenas na primeira vez que o Tos é iniciado neste navegador.','What should we call you?':'Como devemos chamar você?','(optional)':'(opcional)','Choose your language':'Escolha seu idioma','Enter your name':'Digite seu nome','Get started':'Começar','Check for updates':'Verificar atualizações','Update now':'Atualizar agora','Installed version':'Versão instalada','Latest version':'Versão mais recente','Not checked yet':'Ainda não verificado','Keep Tos up to date.':'Mantenha o Tos atualizado.','Close':'Fechar','Cancel':'Cancelar','Save':'Salvar','Delete':'Excluir','Rename':'Renomear','Downloads':'Downloads','Pictures':'Imagens','Documents':'Documentos','Videos':'Vídeos','Trash':'Lixeira','Empty Trash':'Esvaziar lixeira','Back':'Voltar','Forward':'Avançar','Reload':'Recarregar','Home':'Início','Go':'Ir','Install':'Instalar','Download':'Baixar','Open':'Abrir','Volume':'Volume'},
+ ja:{'Tos Desktop':'Tos デスクトップ','Recycle Bin':'ごみ箱','Files':'ファイル','Browser':'ブラウザー','Camera':'カメラ','Tos Update':'Tos アップデート','Settings':'設定','Store':'ストア','Delete Apps':'アプリを削除','Terminal':'ターミナル','About':'情報','Tos Start':'Tos スタート','Wi-Fi':'Wi-Fi','Not connected':'未接続','Turn Wi-Fi off':'Wi-Fiをオフ','Available networks':'利用可能なネットワーク','Sound':'サウンド','Mute':'ミュート','Startup':'起動音','Notification':'通知','Alert':'警告','Search':'検索','Welcome to Tos':'Tosへようこそ','Let\'s get your desktop ready. This quick setup only appears the first time Tos starts on this browser.':'デスクトップを設定しましょう。このセットアップは、このブラウザーでTosを初めて起動したときだけ表示されます。','What should we call you?':'お名前を入力してください','(optional)':'（任意）','Choose your language':'言語を選択','Enter your name':'名前を入力','Get started':'開始する','Check for updates':'更新を確認','Update now':'今すぐ更新','Installed version':'インストール済みバージョン','Latest version':'最新バージョン','Not checked yet':'未確認','Keep Tos up to date.':'Tosを最新の状態に保ちます。','Close':'閉じる','Cancel':'キャンセル','Save':'保存','Delete':'削除','Rename':'名前を変更','Downloads':'ダウンロード','Pictures':'画像','Documents':'ドキュメント','Videos':'動画','Trash':'ごみ箱','Empty Trash':'ごみ箱を空にする','Back':'戻る','Forward':'進む','Reload':'再読み込み','Home':'ホーム','Go':'移動','Install':'インストール','Download':'ダウンロード','Open':'開く','Volume':'音量'}
+};
+function applyTosLanguage(language){
+ const lang=TOS_TRANSLATIONS[language]?language:'en';
+ document.documentElement.lang=lang;
+ const dict=TOS_TRANSLATIONS[lang]||{};
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;while((node=walker.nextNode())){const raw=node.nodeValue;const key=raw.trim();if(!key)continue;const translated=dict[key];if(translated)node.nodeValue=raw.replace(key,translated);}
+ document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>['placeholder','title','aria-label'].forEach(attr=>{const value=el.getAttribute(attr);if(dict[value])el.setAttribute(attr,dict[value]);}));
+}
+
+const FIRST_BOOT_KEY='tos_first_boot_complete_v1';
+function showFirstBoot(){
+ try{const savedLanguage=localStorage.getItem('tos_language_v1')||'en';const selector=document.getElementById('firstBootLanguage');if(selector)selector.value=savedLanguage;applyTosLanguage(savedLanguage);if(localStorage.getItem(FIRST_BOOT_KEY)==='true')return;}catch(error){}
+ const overlay=document.getElementById('firstBootOverlay');
+ if(overlay){overlay.style.display='flex';setTimeout(()=>document.getElementById('firstBootName')?.focus(),80);}
+}
+function finishFirstBoot(){
+ const name=(document.getElementById('firstBootName')?.value||'').trim().slice(0,32);
+ const language=document.getElementById('firstBootLanguage')?.value||'en';
+ applyTosLanguage(language);
+ try{if(name)localStorage.setItem('tos_user_name_v1',name);localStorage.setItem('tos_language_v1',language);localStorage.setItem(FIRST_BOOT_KEY,'true');}
+ catch(error){alert('Tos could not save setup in this browser. Please allow site storage and try again.');return;}
+ const overlay=document.getElementById('firstBootOverlay');if(overlay)overlay.style.display='none';
+}
+
+renderInstalledApps();
+restoreWallpaper();
+updateWifiUI();
+updateVolumeUI();
+updateClock();
+setInterval(updateClock,1000);
+updateDesktopTrashIcon();
+showFirstBoot();
+
+document.addEventListener('click',function(event){
+ const menu=document.getElementById('startMenu');
+ const startButton=document.querySelector('.start-button');
+ const searchWrap=document.querySelector('.taskbar-search-wrap');
+ if(searchWrap&&!searchWrap.contains(event.target))document.getElementById('taskbarSearchResults').style.display='none';
+ const volumeMenu=document.getElementById('volumeMenu');
+ if(volumeMenu&&!volumeMenu.contains(event.target)&&!event.target.closest('#volumeButton'))volumeMenu.style.display='none';
+ if(
+  menu.style.display==='block' &&
+  !menu.contains(event.target) &&
+  !startButton.contains(event.target)
+ ){
+  menu.style.display='none';
+ }
+});
+
+(function(){
+ const win=document.getElementById('appWindow');
+ const header=document.getElementById('windowHeader');
+ let dragging=false,offsetX=0,offsetY=0;
+ header.addEventListener('pointerdown',function(e){
+  if(e.target.closest('button'))return;
+  dragging=true;
+  const rect=win.getBoundingClientRect();
+  win.style.transform='none';
+  win.style.left=rect.left+'px';
+  win.style.top=rect.top+'px';
+  offsetX=e.clientX-rect.left;
+  offsetY=e.clientY-rect.top;
+  header.setPointerCapture(e.pointerId);
+ });
+ header.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-offsetX))+'px';
+  win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight,e.clientY-offsetY))+'px';
+ });
+ header.addEventListener('pointerup',()=>dragging=false);
+ header.addEventListener('pointercancel',()=>dragging=false);
+})();
+</script>
+</body>
+</html>
